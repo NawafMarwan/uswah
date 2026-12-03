@@ -46,6 +46,7 @@ small{display:block;margin-top:14px;color:var(--muted);font-size:12.5px}
 <script>
 (() => {
 'use strict';
+// القيم أدناه تُملأ عند التوليد في write_wrappers(): أي ملف مشفّر، والمسار للجذر، والسكربت المحقون، والمفاتيح الملفوفة، وإعدادات PBKDF2 والجلسة.
 const BLOB = "uswah", PREFIX = "../", HEAD = "window.__ROOT__='../';";
 const WRAPS = [{"iv": "MfCUfgMZkcwZdt5h", "ct": "3FQn+zRM9R7gJDALf+hdNhswvc2XTqJa+pVQ0OopagiyE3COKXysLWKvKOHN9apA"}];
 const SALT = 'gM42qaRx9/hxsAH5CRkZZQ==', ITER = 600000, SESSION = 1800000, WARN = 120000, KEY = 'uswah.gate';
@@ -70,18 +71,21 @@ let blobPromise;
 const getBlob = () => blobPromise || (blobPromise = fetch(PREFIX + 'assets/enc/' + BLOB + '.bin', { cache: 'no-cache' })
   .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))).then(b => new Uint8Array(b)));
 
+// فك تشفير الصفحة: أول 12 بايت nonce، والباقي نص مشفّر بـ AES-GCM (فشل المفتاح = استثناء).
 async function open(raw) {
   const data = await getBlob();
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12));
   return new TextDecoder().decode(plain);
 }
+// اشتقاق المفتاح من اسم المستخدم وكلمة المرور (يطابق secret() و encrypt_blobs() في بايثون حرفيًا).
 async function derive(user, pass) {
   const secret = new TextEncoder().encode(user.trim().toLowerCase().normalize('NFC') + '\0' + pass.normalize('NFC'));
   const base = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(SALT), iterations: ITER }, base, 256));
 }
 
+// شريط مهلة الجلسة: يُلحق بالصفحة بعد فتحها، ويعرض التمديد قبل الانتهاء بدقيقتين، ويعيد إلى الدخول عند الانتهاء.
 const TIMER = `<style>#gate-bar{position:fixed;z-index:99999;inset:auto 12px 12px 12px;max-width:460px;margin-inline:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#3a2236;color:#fffaf6;padding:12px 16px;border-radius:16px;box-shadow:0 12px 40px -8px rgba(0,0,0,.5);font:600 14.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}#gate-bar[hidden]{display:none}#gate-bar span{flex:1 1 180px}#gate-bar b{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}#gate-bar button{font:inherit;border:0;border-radius:10px;padding:7px 14px;cursor:pointer;min-height:38px}#gate-x{background:#c2703d;color:#fff}#gate-o{background:rgba(255,255,255,.14);color:#fffaf6}</style>
 <script>(function(){var KEY='${KEY}',SESSION=${SESSION},WARN=${WARN};
 function get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
@@ -97,6 +101,7 @@ document.getElementById('gate-o').onclick=function(){leave()};
 setInterval(tick,1000);document.addEventListener('visibilitychange',tick);tick();
 })();<\/script>`;
 
+// عرض الصفحة المفكوكة مكان صفحة الدخول (document.write)، مع حقن HEAD وشريط المهلة.
 function show(html) {
   if (HEAD) html = html.replace('<head>', '<head>\n<script>' + HEAD + '<\/script>');
   html = html.replace(/<\/body>\s*<\/html>\s*$/i, TIMER + '</body></html>');
@@ -134,6 +139,7 @@ async function offerSave() {
   await new Promise(r => setTimeout(r, 400));
 }
 
+// إرسال نموذج الدخول.
 $('#f').addEventListener('submit', async e => {
   e.preventDefault();
   const go = $('#go'); go.disabled = true; msg('جارٍ التحقق…', true);
@@ -148,6 +154,7 @@ $('#f').addEventListener('submit', async e => {
   } catch { go.disabled = false; msg('تعذّر التحقق من المتصفح. استخدم متصفحًا حديثًا.'); }
 });
 
+// عند فتح الصفحة: إن وُجدت جلسة سارية في localStorage تُفتح الصفحة مباشرة دون طلب كلمة المرور.
 (async () => {
   try { const m = sessionStorage.getItem(KEY + '.msg'); if (m) { msg(m, true); sessionStorage.removeItem(KEY + '.msg'); } } catch {}
   const s = store.get();

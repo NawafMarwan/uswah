@@ -7,13 +7,22 @@
 المخرج:  academy/index.html (الرابط uswah.sa/academy/)، صفحة مستقلة بلا بوابة دخول (تجريبية)،
          وuswah-academy.html صفحة تحويل إلى الرابط الجديد.
 يحتاج مكتبة segno لتوليد رمز QR:  pip install segno
+
+مدخلات أخرى يعتمد عليها (انتبه عند تعديلها):
+  - _src/sira-map.html : يُقرأ منه أحداث الخريطة المبنية (لدروس from_events)؛ فشغّل build_sira.py قبله.
+  - data/sira/places*.json : إحداثيات أماكن خطوات الدروس.
+  - data/geo/arabia.json   : حدود الجزيرة العربية لخريطة «أسوة» المرسومة (Natural Earth، ملكية عامة).
+  - _src/uswah.html        : مصدر الشعار.
+حماية: يتحقق من بنية الأسئلة (20 سؤالًا فأكثر، 4 خيارات مختلفة)، ويفشل إن بقيت إشارة إلى مصدر في نص الصفحة.
 """
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# رابط الخريطة التفاعلية الذي يشير إليه رمز QR في نافذة «إثراءات»
 SIRA_MAP_URL = "https://uswah.sa/sira-map"
+# صفحة التحويل للرابط القديم uswah-academy.html → academy/ (noindex حتى لا تُفهرس نسختين)
 REDIRECT = """<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>أكاديمية السيرة النبوية — مركز أسوة</title>
@@ -24,6 +33,7 @@ REDIRECT = """<!DOCTYPE html>
 
 
 def qr_svg() -> str:
+    """رمز QR بصيغة SVG لرابط الخريطة. يُرفض إن احتوى ` أو ${ لأنه يُحقن داخل نص قالب JavaScript."""
     import segno
     code = segno.make(SIRA_MAP_URL, error="m")
     svg = code.svg_inline(scale=1, border=1, dark="#2e1c2b", light="#ffffff", omitsize=True)
@@ -52,6 +62,7 @@ SRC_PATTERNS = [
 
 
 def nosrc(t):
+    """يحذف من النص الإشارات إلى المصادر (أسماء الكتب وأرقام الصفحات) وفق SRC_PATTERNS، ثم يرتّب المسافات وعلامات الترقيم."""
     if not isinstance(t, str):
         return t
     for a, b in SRC_PATTERNS:
@@ -63,6 +74,7 @@ def nosrc(t):
 
 def main():
     data = json.loads((ROOT / "data" / "academy.json").read_text(encoding="utf-8"))
+    # ---- تحقق من بنك الأسئلة: كل سؤال = [النص، 4 خيارات مختلفة، الشرح]؛ والدرس 20 سؤالًا فأكثر (الاختبار يسحب 10 عشوائيًا) ----
     for l in data["lessons"]:
         assert len(l["questions"]) >= 20, (l["id"], len(l["questions"]))
         for q in l["questions"]:
@@ -78,12 +90,14 @@ def main():
     extra = data.get("places_extra", {})
 
     def place(pid):
+        """إحداثيات المكان واسمه: places_extra في academy.json أولًا، ثم سجل الخريطة (يُحذف ما بين الأقواس من الاسم)."""
         pid = aliases.get(pid, pid)
         if pid in extra:
             return extra[pid]["ll"], extra[pid]["ar"]
         v = reg[pid]
         return v["ll"], v["ar"].split(" (")[0]
 
+    # ---- دروس from_events: خطواتها تُبنى من أحداث الخريطة الموثقة نفسها (مصدر واحد للحقيقة) ----
     seed_html = (ROOT / "_src" / "sira-map.html").read_text(encoding="utf-8")
     sm = re.search(r'<script id="seed" type="application/json">(.*?)</script>', seed_html, re.S)
     events = {e["id"]: e for e in json.loads(sm.group(1).replace("<\\/", "</"))["events"]}
@@ -103,6 +117,7 @@ def main():
         l["steps"] = out
         l.pop("from_events", None)
 
+    # ---- حذف المصادر من كل ما يظهر للطالب (الأسئلة، نصوص الخطوات، الخطّاف، القراءة الموجهة) وحذف الحقول الداخلية ----
     for l in data["lessons"]:
         l["questions"] = [[nosrc(x) for x in q] for q in l["questions"]]
         for st in l["steps"]:
@@ -116,12 +131,14 @@ def main():
             for k in ("book", "author", "page", "src", "foot"):
                 r.pop(k, None)
         l.pop("desc", None); l.pop("videoUrl", None)
+    # حاجز أخير: إن بقي اسم مصدر أو رقم جزء/صفحة فالبناء يفشل
     leak = re.findall(r"ابن هشام|ابن إسحاق|الرحيق|الطبقات|العازمي|المباركفوري|\d+/\d+", json.dumps(data["lessons"], ensure_ascii=False))
     assert not leak, ("ما زالت في الصفحة إشارات إلى مصادر", sorted(set(leak)))
 
     pend = [l['id'] for l in data['lessons'] if l.get('pending')]
     if pend:
         print('تنبيه: دروس أسئلتها مؤقتة بعد:', pend)
+    # ---- تركيب الصفحة: القالب + Leaflet + الشعار + رمز QR + بيانات الدروس + حدود الجزيرة ----
     seed = json.dumps({"lessons": data["lessons"]}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = (ROOT / "_src" / "uswah.html").read_text(encoding="utf-8")
     logo = re.search(r'--logo:url\("(data:image/png;base64,[^"]+)"\)', page).group(1)

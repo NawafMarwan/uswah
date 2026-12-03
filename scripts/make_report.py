@@ -9,6 +9,14 @@ report as "not available for download".
     python3 scripts/make_report.py           # also render the pending PDFs into reports/ (needs playwright)
 
 Environment: REPORT_TODAY=YYYY-MM-DD (testing), REPORT_FORCE=1 (ignore the "X data present" rule, testing).
+
+بالعربية — ما هذا الملف؟
+  يصدر «تقرير الأثر الشهري» PDF في reports/uswah-impact-YYYY-MM.pdf من data/stats.json.
+  - لا يصدر تقرير شهر إلا بعد انتهائه وبعد إدخال أرقام X (تُدخل يدويًا)، وإلا يظهر في الموقع «غير متاح».
+  - يحسب الأرقام بالقواعد نفسها التي تستعملها لوحة الإحصاءات في الموقع (compute) — عدّل الاثنين معًا إن غيّرت القاعدة.
+  - يُعاد إصدار تقرير شهر إذا تغيرت أرقامه (بصمة hash للأرقام).
+  - يشغّله سير العمل اليومي: --check أولًا (هل يوجد تقرير معلّق؟) ثم الإصدار مع Playwright/Chromium عند الحاجة.
+  - الخط مضمَّن في PDF من assets/fonts (IBM Plex Sans Arabic) والشعار من _src/uswah.html.
 """
 import base64
 import datetime as dt
@@ -25,20 +33,24 @@ DATA = ROOT / "data" / "stats.json"
 OUT = ROOT / "reports"
 FONTS = ROOT / "assets" / "fonts"
 
+# المنصات المعروضة في التقرير وترتيبها، وأسماء الأشهر، ونمط تمييز القصائد والمنظومات عن الكتب الصوتية
 PLATFORMS = [("x", "إكس (X)"), ("telegram", "تيليجرام"), ("youtube", "يوتيوب"), ("tiktok", "تيك توك")]
 MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 POEM_RE = re.compile(r"قصيد|منظوم|نظم|أنشود|نشيد")
 
 
 def day(s):
+    """نص تاريخ (أول 10 أحرف) ← كائن date."""
     return dt.date.fromisoformat(str(s)[:10])
 
 
 def month_label(d):
+    """«نوفمبر 2026»."""
     return f"{MONTHS[d.month - 1]} {d.year}"
 
 
 def today():
+    """تاريخ اليوم (أو REPORT_TODAY للاختبار)."""
     return day(os.environ.get("REPORT_TODAY") or dt.date.today().isoformat())
 
 
@@ -68,6 +80,7 @@ def compute(data, a, b):
 
 
 def kind_of(p):
+    """نوع المنشور في التقرير: الصوتيات تُقسم إلى قصائد/منظومات أو كتب حسب العنوان."""
     c = p.get("category") or ""
     if c == "audio":
         return "poems" if POEM_RE.search(p.get("title", "")) else "books"
@@ -75,6 +88,7 @@ def kind_of(p):
 
 
 def metrics(data, a, b):
+    """أرقام فترة [a, b]: المشاهدات لكل منصة ومجموعها، وأعداد المنشورات حسب النوع (بلا الإعلانات)، وأعلى 3 منشورات."""
     views = compute(data, a, b)
     posts = [p for p in data.get("posts", []) if a <= day(p["date"]) <= b and p.get("category") != "announcement"]
     counts = {k: 0 for k in ("salawat", "quotes", "shamail", "books", "poems", "other")}
@@ -91,16 +105,19 @@ def metrics(data, a, b):
 
 # --------------------------------------------------------------------------- index
 def has_x(data, a, b):
+    """هل توجد أرقام X للفترة (منشورات أو إجمالي حساب يتقاطع معها)؟ شرط لإصدار التقرير."""
     if any(p["platform"] == "x" and a <= day(p["date"]) <= b for p in data.get("posts", [])):
         return True
     return any(r["platform"] == "x" and day(r["from"]) <= b and day(r["to"]) >= a for r in data.get("periods", []))
 
 
 def met_hash(met):
+    """بصمة قصيرة للأرقام؛ تغيّرها يعني أن ملف PDF قديم ويحتاج إعادة إصدار."""
     return hashlib.sha1(json.dumps(met, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12] if met else ""
 
 
 def build_index(data):
+    """فهرس التقارير لكل شهر منذ since: متاح / معلّق للإصدار / غير متاح مع السبب. يُحفظ في stats.json → reports."""
     since = day(data.get("since") or "2026-08-27")
     now = today()
     prev = {r["id"]: r for r in data.get("reports", [])}
@@ -134,6 +151,7 @@ def build_index(data):
 
 # --------------------------------------------------------------------------- HTML
 def font_css():
+    """تعريفات @font-face بالخط مضمَّنًا base64 (عربي ولاتيني، 3 أوزان) ليظهر PDF بالخط الصحيح دون إنترنت."""
     faces = []
     for wt in (400, 600, 700):
         for sub, rng in (("arabic", "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+2010-2011,U+204F,U+25CC,U+FE70-FE7F"), ("latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD")):
@@ -143,23 +161,28 @@ def font_css():
 
 
 def logo_uri():
+    """الشعار من _src/uswah.html (المصدر الوحيد للشعار)."""
     page = (ROOT / "_src" / "uswah.html").read_text(encoding="utf-8")
     m = re.search(r'--logo:url\("(data:image/png;base64,[^"]+)"\)', page)
     return m.group(1) if m else ""
 
 
+# الرموز التعبيرية تُحذف من عناوين المنشورات في PDF (لا يدعمها الخط فتظهر مربعات)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE00-\uFE0F\u200d]")
 
 
 def clean(s):
+    """عنوان بلا رموز تعبيرية ومسافات زائدة."""
     return re.sub(r"\s+", " ", EMOJI.sub("", s or "")).strip()
 
 
 def fmt(n):
+    """رقم بفواصل الآلاف: 12,345."""
     return f"{int(n):,}"
 
 
 def render_html(data, rep, met):
+    """صفحة A4 واحدة بتصميم الهوية (HTML) تُطبع إلى PDF. الأقواس {{ }} في CSS مضاعفة لأنها داخل f-string."""
     a, b = day(rep["from"]), day(rep["to"])
     acc = data.get("accounts", {})
     handle = next((v.get("handle") for v in acc.values() if v.get("handle")), "OSWAHH1")
@@ -255,6 +278,7 @@ footer b{{color:#3a2236}}
 
 
 def render_pdf(jobs):
+    """طباعة كل (HTML، مسار) إلى PDF بمتصفح Chromium عبر Playwright (CHROMIUM_PATH اختياري)."""
     from playwright.sync_api import sync_playwright
     OUT.mkdir(exist_ok=True)
     exe = os.environ.get("CHROMIUM_PATH") or None
@@ -270,6 +294,8 @@ def render_pdf(jobs):
 
 
 def main():
+    """يحدّث فهرس التقارير؛ مع --check يكتب pending=true|false لسير العمل، وبدونه يصدر الملفات المعلقة.
+    في الحالتين يعيد تضمين stats.json في الصفحة الرئيسية (لتظهر حالة التقارير)."""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     index = build_index(data)
     data["reports"] = index
