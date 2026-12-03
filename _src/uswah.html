@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- ===================================================================================== -->
+<!-- المصدر الرئيسي للموقع (قبل التشفير): الصفحة الرئيسية + لوحة الأثر + خطة النشر + المشاريع + دورة حياة المبادرة + بطاقة المبادرة. -->
+<!-- كل «صفحة» عنصر main بخاصية data-page، والدالة route() تُظهر واحدة حسب الرابط (#/stats ...) أو حسب المجلد (stats/ و plan/ ...). -->
+<!-- يُشفَّر بـ scripts/protect.py إلى assets/enc ويُفتح بكلمة المرور؛ لذلك لا يُرفع إلى الموقع كما هو. -->
+<!-- أجزاء تُكتب آليًّا — لا تعدّلها يدويًّا: كتلة seed (fetch_stats.py من data/stats.json)، وما بين علامتي PROJECTS (build_projects.py)، -->
+<!-- وأعداد بطاقة الخريطة (build_sira.py). والشعار هنا (--logo) هو المصدر الذي تأخذه صفحات الخريطة والأكاديمية. -->
+<!-- ===================================================================================== -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1016,6 +1023,7 @@ body.present .exit-present{display:inline-flex!important}
   </div>
 </main>
 
+<!-- صفحة المشاريع النوعية: يولّدها build_projects.py من data/projects.json — أي تعديل يدوي بين العلامتين يُمحى -->
 <!--PROJECTS:START-->
 <main id="projects" data-page="projects" hidden>
   <div class="wrap">
@@ -1041,6 +1049,7 @@ body.present .exit-present{display:inline-flex!important}
 </main>
 <!--PROJECTS:END-->
 
+<!-- صفحة دورة حياة المبادرة: ست مراحل (محتوى ثابت) -->
 <main id="lifecycle" data-page="lifecycle" hidden>
   <div class="wrap">
     <header class="lf-head"><h1>دورة حياة المبادرة</h1><p>ست مراحل متتابعة تنقل المبادرة من فكرة واردة إلى أثر مؤسسي يغذّي الدورة التالية</p></header>
@@ -1062,6 +1071,7 @@ body.present .exit-present{display:inline-flex!important}
   </div>
 </main>
 
+<!-- صفحة بطاقة المبادرة: نموذج يُعبّأ ويُطبع، ومسودته في المتصفح فقط (السكربت الثاني أسفل الملف) -->
 <main id="card" data-page="card" hidden>
   <div class="wrap">
     <div class="dash-head ic-head">
@@ -1079,6 +1089,7 @@ body.present .exit-present{display:inline-flex!important}
   </div>
 </main>
 
+<!-- صفحة خطة النشر: تقويم شهري من data/plan.json (الإصدار المستقل منها في _src/content_plan.html) -->
 <main id="plan" data-page="plan" hidden>
   <div class="wrap">
     <div class="dash-head">
@@ -1099,6 +1110,7 @@ body.present .exit-present{display:inline-flex!important}
   </div>
 </main>
 
+<!-- التذييل الموحد -->
 <footer class="site">
   <div class="wrap">
     <span class="logo logo-white" role="img" aria-label="أسوة — نتعلم.. لنتأسى"></span>
@@ -1165,6 +1177,7 @@ const store = {
 let base = { updated: '', accounts: {}, posts: [], periods: [] };
 let data = base;
 
+// تنظيف بيانات الإحصاءات الواردة (حسابات ومنشورات وفترات) وإهمال التواريخ غير الصالحة
 function normalize(d) {
   const since = validDate(d.since) ? String(d.since).slice(0, 10) : '';
   const out = { updated: d.updated || '', since, accounts: d.accounts || {}, posts: [], periods: [], plan: d.plan && Array.isArray(d.plan.items) ? d.plan : null, reports: Array.isArray(d.reports) ? d.reports : [] };
@@ -1185,6 +1198,7 @@ function normalize(d) {
 function mergeData() { data = base; }
 
 /* ---------------- Aggregation ---------------- */
+// أول وآخر يوم في البيانات — حدود منتقي الفترة
 function dataBounds() {
   const days = [];
   for (const p of data.posts) days.push(toDay(p.date));
@@ -1194,6 +1208,7 @@ function dataBounds() {
   const first = lo ?? Math.min(...days);
   return [first, Math.max(first, ...days)];
 }
+// حساب المشاهدات والتفاعل لكل منصة بين اليومين a و b (هو أساس كل أرقام لوحة الأثر)
 function compute(a, b, selected) {
   const res = {};
   for (const pf of ORDER) {
@@ -1243,6 +1258,7 @@ const state = {
 const persistView = () => store.set('uswah.view.v1', { platform: state.platform, preset: state.preset, from: state.from, to: state.to });
 
 // Counting starts at data.since for every platform, whatever preset is chosen.
+// الفترة المختارة حاليًّا (من أزرار الفترات أو التاريخين المخصصين)
 function currentRange() {
   const [a, b] = rawRange();
   const lo = data.since ? toDay(data.since) : -Infinity;
@@ -1274,6 +1290,7 @@ const selectedPlatforms = () => state.platform !== 'all' && visiblePlatforms().i
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// حركة العدّ التصاعدي للأرقام
 function countUp(el, to, fmt = full) {
   const from = Number(el.dataset.v || 0); el.dataset.v = to;
   if (reduceMotion || Math.abs(to - from) < 1) { el.textContent = fmt(to); return; }
@@ -1283,6 +1300,7 @@ function countUp(el, to, fmt = full) {
 }
 
 /* ---------------- Filters ---------------- */
+// أزرار تصفية المنصات والفترات
 function renderFilters() {
   const pc = $('#platformChips');
   pc.innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${state.platform === 'all'}">كل المنصات</button>` +
@@ -1303,6 +1321,7 @@ for (const id of ['#fromDate', '#toDate']) $(id).addEventListener('change', () =
 });
 
 /* ---------------- Render: KPIs & cards ---------------- */
+// بطاقات المؤشرات الرئيسية (الإجمالي ولكل منصة)
 function renderKpis(res, a, b) {
   const sel = selectedPlatforms();
   const total = sel.reduce((s, p) => s + res[p].total, 0);
@@ -1340,6 +1359,7 @@ function renderKpis(res, a, b) {
 $('#pcards').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (!c) return; state.platform = state.platform === c.dataset.p ? 'all' : c.dataset.p; state.limit = 10; persistView(); renderAll(); });
 
 /* ---------------- Render: comparison ---------------- */
+// مقارنة المنصات (أشرطة النسبة)
 function renderCompare(res) {
   const sel = selectedPlatforms();
   const rows = sel.filter(p => res[p].has).sort((x, y) => res[y].total - res[x].total);
@@ -1356,6 +1376,7 @@ const emptyState = msg => `<div class="empty-state"><div>${icon('chart')}${msg}<
 
 /* ---------------- Render: timeline (SVG, RTL time axis) ---------------- */
 let tlModel = null;
+// تجميع الأيام في أسابيع/أشهر للرسم الزمني
 function bucketOf(day, mode) {
   if (mode === 'day') return day;
   if (mode === 'week') return day - ((new Date(day * DAY).getUTCDay() + 1) % 7); // weeks start Saturday
@@ -1367,6 +1388,7 @@ function nextBucket(b, mode) {
   const d = new Date(b * DAY); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / DAY;
 }
 function niceMax(v) { if (v <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * e >= v) return m * e; return 10 * e; }
+// الرسم الزمني للمشاهدات: renderTimeline يجهّز البيانات و drawTimeline يرسم SVG
 function renderTimeline(res, a, b) {
   const sel = selectedPlatforms();
   const span = b - a + 1;
@@ -1465,6 +1487,7 @@ let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(drawTimelin
 const WORK_TABS = [['salawat', 'تصاميم أهمية الصلاة على النبي ﷺ'], ['quotes', 'اقتباسات في أهمية السيرة النبوية'], ['shamail', 'مقاطع الشمائل']];
 const dfWork = new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 let workTab = '';
+// «من إنتاجنا»: أعمال المركز حسب التبويب، مع عارض الصور (openLightbox)
 function worksFor(tab) {
   const top = (arr, n) => arr.sort((a, b) => b.views - a.views).slice(0, n);
   if (tab === 'shamail') {
@@ -1515,6 +1538,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#light
 
 /* ---------------- Render: telegram post types ---------------- */
 const CATS = [['shamail', 'مقاطع الشمائل'], ['quotes', 'اقتباسات في أهمية السيرة النبوية'], ['audio', 'الكتب والمنظومات الصوتية'], ['salawat', 'تصاميم أهمية الصلاة على النبي ﷺ'], ['intro', 'الفيديو التعريفي'], ['other', 'منشورات أخرى']];
+// توزيع المشاهدات حسب نوع المحتوى
 function renderCategories(res) {
   const all = selectedPlatforms().includes('telegram') ? res.telegram.posts.filter(p => p.category) : [];
   const posts = all.filter(p => p.category !== 'announcement');
@@ -1533,6 +1557,7 @@ function renderCategories(res) {
 }
 
 /* ---------------- Render: posts table ---------------- */
+// جدول أعلى المنشورات في الفترة
 function renderPosts(res) {
   const sel = selectedPlatforms();
   const posts = sel.flatMap(p => res[p].posts).filter(p => p.category !== 'announcement');
@@ -1565,6 +1590,7 @@ const planState = { month: '', project: 'all' };
 const planColor = (plan, name) => PLAN_COLORS[Math.max(0, plan.projects.indexOf(name)) % PLAN_COLORS.length];
 const weekStart = d => d - ((new Date(d * DAY).getUTCDay() + 0) % 7); // week starts on Sunday
 
+// تقويم خطة النشر داخل الصفحة الرئيسية
 function renderPlan() {
   const plan = data.plan;
   const body = $('#planBody');
@@ -1618,6 +1644,7 @@ $('#planMonths').addEventListener('click', e => { const b = e.target.closest('[d
 $('#planProjects').addEventListener('click', e => { const b = e.target.closest('[data-project]'); if (b) { planState.project = b.dataset.project; renderPlan(); } });
 
 /* ---------------- Monthly reports ---------------- */
+// روابط التقارير الشهرية (reports/*.pdf التي يولّدها make_report.py)
 function renderReports() {
   const list = (data.reports || []).slice().reverse();
   $('#reportsPanel').hidden = !list.length;
@@ -1633,6 +1660,7 @@ function renderReports() {
 
 /* ---------------- Render all ---------------- */
 let lastRes = null;
+// إعادة رسم لوحة الأثر كاملة عند تغيير الفلاتر
 function renderAll() {
   if (state.platform !== 'all' && !visiblePlatforms().includes(state.platform)) state.platform = 'all';
   renderFilters();
@@ -1664,6 +1692,7 @@ function renderStats() {
   for (const [k, v] of Object.entries(vals)) { const el = $(`[data-count="${k}"]`); if (el) countUp(el, v); }
   const sd = $('#statbarDate'); if (sd) sd.textContent = `حتى ${fmtDay(b, true)}`;
 }
+// أرقام الأثر المختصرة في الصفحة الرئيسية
 function renderTeaser() {
   const [a, b] = dataBounds();
   const r = compute(a, b, ORDER);
@@ -1672,6 +1701,7 @@ function renderTeaser() {
   $('#teaserRange').textContent = `إجمالي المشاهدات · ${fmtDay(a)} — ${fmtDay(b, true)}`;
   $('#teaserPlatforms').innerHTML = visiblePlatforms().map(p => `<div class="plat">${icon(p)}<span>${PLATFORMS[p].name}</span><b class="num">${full(r[p].total)}</b></div>`).join('');
 }
+// روابط حسابات المركز في التذييل وقسم «شاركنا»
 function renderSocials() {
   const acc = data.accounts || {};
   const linked = ORDER.filter(p => acc[p] && acc[p].url);
@@ -1697,6 +1727,7 @@ $('#printBtn').addEventListener('click', () => print());
 
 /* ---------------- Theme ---------------- */
 const root = document.documentElement;
+// السمة الفاتحة/الداكنة (uswah.theme مشتركة مع كل صفحات الموقع)
 function applyTheme(t) {
   if (t) root.dataset.theme = t; else delete root.dataset.theme;
   const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1714,6 +1745,7 @@ $('#themeBtn').addEventListener('click', () => {
 const ROOT = window.__ROOT__ || '';
 const SUBPAGE = window.__PAGE__ || (ROOT !== '' ? 'stats' : '');
 const onStatsPath = SUBPAGE !== '';
+// التوجيه: إظهار صفحة واحدة حسب الرابط أو المجلد الذي فُتحت منه الصفحة، وتحديث العنوان والتبويب النشط
 function route() {
   const h = location.hash;
   const page = SUBPAGE || (h.startsWith('#/stats') ? 'stats' : h.startsWith('#/plan') ? 'plan' : h.startsWith('#/projects') ? 'projects' : h.startsWith('#/lifecycle') ? 'lifecycle' : h.startsWith('#/card') ? 'card' : 'home');

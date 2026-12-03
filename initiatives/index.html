@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- نموذج «اقتراح مبادرة» العام (uswah.sa/initiatives) — ملف مكتوب يدويًّا، غير مشفّر ولا يُولَّد. -->
+<!-- خطوات متتابعة (section.q) ثم مراجعة وإرسال إلى Google Apps Script (ENDPOINT) الذي يحفظ في جدول Google (scripts/initiatives_apps_script.gs)، -->
+<!-- وإن تعذّر يفتح البريد. المسودة تُحفظ في المتصفح. حقل website المخفي فخّ للروبوتات (honeypot) — لا تحذفه. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -315,6 +318,7 @@ f.addEventListener('input', saveDraft); f.addEventListener('change', saveDraft);
 const MAX_FILES = 3, MAX_BYTES = 10 * 1024 * 1024;
 let attached = [];
 const kb = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1024 / 1024).toFixed(1) + ' MB';
+// عرض قائمة المرفقات (حتى 3 ملفات، 10MB لكل ملف)
 function drawFiles(msg = '') {
   $('#flist').innerHTML = attached.map((x, k) => `<li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>${esc(x.name)}</span><small>${kb(x.size)}</small><button type="button" data-rm="${k}" aria-label="إزالة ${esc(x.name)}">إزالة</button></li>`).join('');
   const e = $('#fileErr'); e.textContent = msg; e.classList.toggle('on', !!msg);
@@ -339,6 +343,7 @@ const toB64 = fl => new Promise((res, rej) => { const r = new FileReader(); r.on
 const LABELS = { name: 'الاسم', org: 'الصفة / جهة العمل', phone: 'رقم الجوال', email: 'البريد الإلكتروني', title: 'اسم المبادرة المقترح', idea: 'فكرة المبادرة', need: 'المشكلة أو الاحتياج', audience: 'الفئة المستهدفة', goals: 'أهداف المبادرة', outputs: 'المخرجات والأثر المتوقع', partners: 'الشركاء أو الداعمون المحتملون', cost: 'التكلفة التقديرية (ريال)', role: 'الدور المرغوب' };
 
 // التحقق من خطوة واحدة؛ يعيد أول حقل ناقص أو null
+// التحقق من حقول الخطوة k قبل الانتقال
 function checkStep(k) {
   const q = steps[k]; let first = null;
   q.querySelectorAll('input:not([type=checkbox]):not([type=file]),textarea').forEach(x => {
@@ -352,6 +357,7 @@ function checkStep(k) {
 f.addEventListener('input', e => { const fl = e.target.closest('.fld'); if (fl && fl.classList.contains('bad')) checkStep(cur); });
 f.addEventListener('change', e => { if (e.target.name === 'role') checkStep(cur); if (e.target.id === 'agree') $('#agreeErr').classList.remove('on'); });
 
+// ملخص الإجابات في خطوة المراجعة
 function renderReview() {
   const d = payload('');
   $('#review').innerHTML = Object.keys(LABELS).map(k => {
@@ -363,6 +369,7 @@ function renderReview() {
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 $('#review').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { show(+b.dataset.go, -1); const el = document.getElementById(b.dataset.f) || f.querySelector('input[name=role]'); setTimeout(() => el.focus(), 60); } });
 
+// الانتقال إلى الخطوة k (dir: اتجاه الحركة)
 function show(k, dir = 1) {
   steps[cur].hidden = true; cur = Math.max(0, Math.min(N - 1, k));
   const q = steps[cur]; q.hidden = false; q.classList.toggle('back', dir < 0);
@@ -398,6 +405,7 @@ f.addEventListener('keydown', e => {
   e.preventDefault(); if (cur < N - 1) next();
 });
 
+// رقم مرجعي للمقترح يُعرض للمقترِح ويُرسل مع البيانات
 function refNo() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return `UI-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -408,6 +416,7 @@ function payload(ref) {
   o.role = roles().join('، ');
   return o;
 }
+// شاشة الشكر بعد الإرسال ومسح المسودة
 function finish(ref) {
   $('#refNo').textContent = ref;
   document.body.classList.add('sent');

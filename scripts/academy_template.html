@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- ===================================================================================== -->
+<!-- قالب «أكاديمية السيرة النبوية» (نموذج تجريبي) — المصدر الذي يُبنى منه academy/index.html -->
+<!-- البناء: python3 scripts/build_academy.py (يضع مكان العلامات النائبة: Leaflet والشعار ورمز QR وبيانات الدروس وحدود الجزيرة) -->
+<!-- الصفحة عامة بلا بوابة دخول، و noindex. لا تعدّل academy/index.html مباشرة: يُستبدل عند كل بناء. -->
+<!-- تقدم الطالب يُحفظ في متصفحه فقط (localStorage) — لا خادم ولا حسابات حقيقية في هذا النموذج. -->
+<!-- الأقسام: CSS ← HTML (الشريط، الواجهة الأولى بالخريطة، صفحة الدرس، التذييل، النافذة) ← JS (الحالة، الخريطة، المسار، الدرس، العرض المتحرك، الاختبار، البحث). -->
+<!-- ===================================================================================== -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -61,6 +68,7 @@ button{font:inherit;color:inherit}
 .theme-logo{filter:var(--logo-filter)}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
+/* الصورة الرمزية وقائمتها، والعنوان، والبحث، وزر السمة */
 /* ===== الشريط العلوي ===== */
 .topbar{position:sticky;top:0;z-index:1200;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:12px;height:66px}
@@ -103,6 +111,7 @@ button{font:inherit;color:inherit}
 .prog .bar{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--copper),var(--gold));border-radius:99px;transition:width .6s ease}
 
+/* خريطة الواجهة الأولى: نقاط مكة والمدينة والمحطات القادمة، وأسماء الأقاليم */
 /* ===== الخريطة ===== */
 .mapcard{max-width:900px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .maphead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
@@ -137,6 +146,7 @@ button{font:inherit;color:inherit}
 .route{stroke-dasharray:7 9}
 @media (prefers-reduced-motion:reduce){.pin i,.pin.minor i{animation:none!important}.route{animation:none!important}}
 
+/* بطاقات الدرس وخطواته (التهيئة ← الدرس ← القراءة ← الاختبار ← الإثراءات) */
 /* ===== منطقة الدروس ===== */
 .stage{max-width:900px;margin:22px auto 0;scroll-margin-top:84px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
@@ -179,6 +189,7 @@ button{font:inherit;color:inherit}
 .qr .code svg{width:100%;height:100%}
 .qr small{display:block;margin-top:8px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
 
+/* الأسئلة والخيارات ونتيجة الاختبار وحلقة الدرجة */
 /* ===== الاختبار ===== */
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .badge{font-size:12px;font-weight:700;border:1px dashed var(--copper);color:var(--copper-ink);border-radius:99px;padding:1px 12px}
@@ -237,6 +248,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
 @keyframes glowBlue{0%,100%{box-shadow:0 0 0 0 rgba(156,211,238,.7),0 0 14px 5px rgba(111,170,205,.6)}50%{box-shadow:0 0 0 11px rgba(156,211,238,0),0 0 22px 8px rgba(111,170,205,.85)}}
 @media (prefers-reduced-motion:reduce){.route-now,.you i{animation:none!important}}
 
+/* خريطة الدرس داخل إطار يشبه مشغل الفيديو: المقدمة والخاتمة وشريط الزمن والتحكم وبطاقة الخطوة */
 /* ===== صفحة الدرس: الخريطة المتزامنة ===== */
 .lvtop{max-width:1180px;margin:18px auto 0}
 #lessonView .mapcard,#lessonView .stage{max-width:1180px}
@@ -363,9 +375,9 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
 @media (prefers-reduced-motion:reduce){.confetti{display:none}}
 
 
+/* حلقات النبض عند الضغط، وانبثاق بطاقة المقرر من موضع النقطة، وظهور بطاقات الدروس بالتتابع */
 /* ===== تحسين: عنوان الخريطة والمسار والبطاقات المتحركة ===== */
 .mapwrap{position:relative}
-.mapttl{position:absolute;top:10px;inset-inline:0;z-index:700;display:flex;justify-content:center;pointer-events:none}
 .calli{font-family:'Aref Ruqaa Ink','Aref Ruqaa',serif;font-weight:700;font-size:clamp(28px,6vw,52px);line-height:1.5;padding:0 .5em;color:#fff6dc;background:linear-gradient(180deg,#fff6dc 10%,#f6dc8b 55%,#d9a638 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(20,9,18,.75)) drop-shadow(0 0 14px rgba(246,220,139,.55));animation:calliIn 1.6s .3s cubic-bezier(.2,.8,.2,1) both,calliGlow 4.5s 2s ease-in-out infinite}
 .calli em{font-style:normal;font-size:.62em}
 @keyframes calliIn{from{opacity:0;transform:translateY(-14px) scale(.92);letter-spacing:.3em;filter:blur(8px) drop-shadow(0 0 0 transparent)}to{opacity:1;transform:none}}
@@ -403,6 +415,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
 @media (prefers-reduced-motion:reduce){.mapveil small,.comet{animation:none!important;opacity:1}}
 
 
+/* ألوان خريطة «أسوة» المرسومة (طبقة SVG من data/geo/arabia.json) — الأولوية بـ !important لأنها تتجاوز أنماطًا سابقة في الملف */
 /* ===== خريطة أسوة: الجزيرة بنفسجية، النقاط زرقاء، المسار أخضر فاتح ===== */
 .calli-h{font-family:'Aref Ruqaa Ink','Aref Ruqaa',serif!important;font-weight:700;font-size:clamp(40px,7vw,68px)!important;line-height:1.35!important;background:linear-gradient(180deg,#5a3854 0%,#3a2236 55%,#c2703d 120%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:calliIn 1.4s .1s cubic-bezier(.2,.8,.2,1) both}
 .calli-h em{font-style:normal;font-size:.6em}
@@ -547,6 +560,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
 </head>
 <body id="top">
 
+<!-- الشريط العلوي: الصورة الرمزية (الملف الشخصي، مسار التعلم، خروج)، البحث، السمة -->
 <header class="topbar">
   <div class="wrap">
     <div class="user">
@@ -573,6 +587,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
 </header>
 
 <main>
+<!-- الواجهة الأولى: العنوان والتقدم والخريطة (تختفي عند فتح درس) -->
   <div id="homeView">
   <section class="hero wrap">
     <div class="kick">نموذج تجريبي لواجهة الأكاديمية</div>
@@ -597,6 +612,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
   </section>
   </div>
 
+<!-- صفحة الدرس: خريطة الدرس المتحركة وخطوات الدرس (تظهر بدل الواجهة الأولى) -->
   <section class="wrap" id="lessonView" hidden>
     <div class="lvtop"><button type="button" class="back" id="backHome"><svg class="ic" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>العودة إلى الخريطة</button>
       <nav class="lsteps" id="lsteps" aria-label="خطوات الدرس">
@@ -641,6 +657,7 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
   </section>
 </main>
 
+<!-- التذييل الموحد للموقع، وفيه أدوات العرض التجريبي (إعادة التقدم وفتح كل الدروس) -->
 <footer class="site">
   <div class="wrap">
     <span class="logo" role="img" aria-label="أسوة — نتعلم.. لنتأسى"></span>
@@ -653,9 +670,11 @@ footer.site::before{content:"";position:absolute;inset:auto 0 -50% 0;height:100%
   </div>
 </footer>
 
+<!-- نافذة عامة يُملأ محتواها بـ openModal() (المقرر، الملف الشخصي، مسار التعلم، المدينة) -->
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mcard" id="mcard"></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<!-- بيانات الدروس (JSON) يحقنها build_academy.py بعد حذف المصادر منها؛ تُقرأ في JS -->
 <script id="seed" type="application/json">__DATA__</script>
 <script>
 __LEAFLET_JS__
@@ -679,6 +698,7 @@ const SIRA_MAP_URL = 'https://uswah.sa/sira-map';
 
 /* ---------- المظهر ---------- */
 const root = document.documentElement;
+// السمة الفاتحة/الداكنة؛ تُحفظ في uswah.theme المشتركة مع بقية الموقع
 function applyTheme(t) {
   if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
   const dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -691,6 +711,7 @@ $('#themeBtn').addEventListener('click', () => {
 });
 $('#year').textContent = new Date().getFullYear();
 
+// حالة الطالب S في التخزين المحلي: passed (الدروس المجتازة)، best (أفضل درجة)، used (أسئلة سُئلها لتجنب تكرارها)، unlockAll (أداة عرض)
 /* ---------- الحالة ---------- */
 let S = Object.assign({ passed: {}, best: {}, used: {}, unlockAll: false }, store.get('uswah.academy.v1', {}));
 const save = () => store.set('uswah.academy.v1', S);
@@ -698,10 +719,12 @@ const isPassed = i => !!S.passed[LESSONS[i].id];
 const isUnlocked = i => S.unlockAll || i === 0 || isPassed(i - 1);
 const doneCount = () => LESSONS.filter((_, i) => isPassed(i)).length;
 const madinahOpen = () => S.unlockAll || doneCount() === LESSONS.length;
+// رسالة قصيرة أسفل الشاشة تختفي بعد 3.2 ثانية
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3200);
 }
+// عدّاد «X من Y دروس» وشريط التقدم في الواجهة الأولى
 function renderProgress() {
   const n = doneCount();
   $('#progNum').textContent = n; $('#progTot').textContent = LESSONS.length;
@@ -717,6 +740,7 @@ const BASES = {
 };
 const GEO = __GEO__;
 const RC = '#9be7a8', RH = '#3fae63';   // لون المسار: أخضر فاتح (بطلب المالك)
+// طبقة خريطة «أسوة» المرسومة للخريطة m: شبكة خطوط الطول والعرض، الأراضي المجاورة، الجزيرة بتدرج ونقش نقطي. pfx يميز معرّفات SVG بين الخريطتين
 function makeGeo(m, pfx) {
   if (!m.getPane('geo')) { m.createPane('geo'); m.getPane('geo').style.zIndex = 250; m.getPane('geo').style.pointerEvents = 'none'; }
   const rd = L.svg({ pane: 'geo', padding: 0.6, tolerance: 0 }), g = L.layerGroup(), grid = [];
@@ -736,6 +760,7 @@ function makeGeo(m, pfx) {
 BASES.asoah = makeGeo(map, 'u');
 const PEN_LBL = L.marker([19.6, 48.6], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: '<div class="rg-big">جزيرةُ العرب</div>', iconSize: [0, 0] }) });
 let baseKey = store.get('uswah.academy.base2', 'asoah'); if (!BASES[baseKey]) baseKey = 'asoah';
+// تبديل خلفية الخريطة (أسوة / قمر صناعي / تضاريس) وحفظ الاختيار، ومزامنة خريطة الدرس إن وُجدت
 function setBase(k) {
   Object.values(BASES).forEach(l => map.hasLayer(l) && map.removeLayer(l));
   BASES[k].addTo(map); baseKey = k; store.set('uswah.academy.base2', k); document.body.classList.toggle('sat', k !== 'terrain');
@@ -769,11 +794,13 @@ const MINOR = [['تبوك', [28.397, 36.579], 'top', 0], ['نجران', [17.493,
   ['الطائف', [21.2703, 40.4158], 'top', 7], ['الأبواء', [23.109, 39.094], 'bottom', 7], ['بدر', [23.78, 38.7906], 'bottom', 7], ['خيبر', [25.699, 39.2925], 'top', 7]]
   .map(([n, ll, pos, z]) => ({ z, m: L.marker(ll, { icon: L.divIcon({ className: '', html: pinHtml(n, false, 'minor ' + pos), iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: true, title: n + ' — محطة قادمة' })
     .on('click', () => toast(`«${n}» محطة قادمة — ستُضاف دروسها في النسخة الكاملة.`)) }));
+// المحطات القريبة من مكة والمدينة لا تظهر إلا عند التقريب (z) حتى لا تزدحم الخريطة
 function updMinor() { const z = map.getZoom(); MINOR.forEach(x => { const on = z >= x.z; if (on && !map.hasLayer(x.m)) x.m.addTo(map); else if (!on && map.hasLayer(x.m)) map.removeLayer(x.m); }); }
 map.on('zoomend', updMinor); updMinor();
 /* ---------- مسار الطالب المتوهج ---------- */
 const RLEN = []; let RTOT = 0;
 for (let k = 1; k < ROUTE.length; k++) { RTOT += map.distance(ROUTE[k - 1], ROUTE[k]); RLEN.push(RTOT); }
+// الجزء الأول من مسار الهجرة بنسبة f (0–1) من طوله الكلي — يُرسم به تقدم الطالب
 function routeSlice(f) {
   const target = RTOT * f, pts = [ROUTE[0]];
   for (let k = 1; k < ROUTE.length; k++) {
@@ -789,6 +816,7 @@ const routeBase = L.polyline(ROUTE, { color: '#fffaf6', weight: 3, opacity: .55,
 const routeDone = L.polyline([MAKKAH, MAKKAH], { color: RC, weight: 6, opacity: 1, lineCap: 'round', className: 'route-done' }).addTo(map);
 const routeNow = L.polyline([MAKKAH, MAKKAH], { color: RC, weight: 6, opacity: .95, dashArray: '6 10', lineCap: 'round', className: 'route-now' }).addTo(map);
 const you = L.marker(MAKKAH, { icon: L.divIcon({ className: '', html: '<div class="you"><i></i><b>أنت هنا</b></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, zIndexOffset: 900 }).addTo(map);
+// رسم تقدم الطالب: المنجز (خط متوهج) والدرس الحالي (خط متقطع متحرك) وعلامة «أنت هنا»
 function updateRoute() {
   const N = LESSONS.length, n = madinahOpen() ? N : doneCount();
   const s0 = routeSlice(n / N), s1 = routeSlice(Math.min(n + 1, N) / N);
@@ -797,6 +825,7 @@ function updateRoute() {
   you.setLatLng(s0[s0.length - 1]); runComet();
   if (n === 0 || n >= N) { if (map.hasLayer(you)) map.removeLayer(you); } else if (!map.hasLayer(you)) you.addTo(map);   // عند البداية تدل مكة نفسها على موضعك، وفي النهاية تدل المدينة
 }
+// قفل/فتح نقطة المدينة حسب إتمام دروس العهد المكي، وتحديث التلميح أسفل الخريطة
 function refreshMadinah() {
   md.setIcon(L.divIcon({ className: '', html: pinHtml('المدينة المنورة', !madinahOpen(), 'top'), iconSize: [26, 26], iconAnchor: [13, 13] }));
   updateRoute();
@@ -807,6 +836,7 @@ function refreshMadinah() {
 const FOCUS = L.latLngBounds([MAKKAH, MADINA]).pad(0.4);
 const comet = L.marker(MAKKAH, { icon: L.divIcon({ className: '', html: '<div class="comet"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 950 }).addTo(map);
 let cometRAF = 0;
+// النقطة المتوهجة التي تسير على الجزء القادم من المسار (تتكرر كل 2.6 ثانية)
 function runComet() {
   cancelAnimationFrame(cometRAF);
   const pts = routeNow.getLatLngs().map(p => [p.lat, p.lng]);
@@ -821,6 +851,7 @@ function runComet() {
     cometRAF = requestAnimationFrame(step);
   })(t0);
 }
+// حلقات نبض مؤقتة عند نقطة على الخريطة
 function pulseAt(ll) { const r = L.marker(ll, { icon: L.divIcon({ className: '', html: '<div class="ringp"><i></i><i></i><i></i></div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false, zIndexOffset: 800 }).addTo(map); setTimeout(() => map.removeLayer(r), 1900); }
 mk.on('click', () => { pulseAt(MAKKAH); if (map.getZoom() < 6.5) map.flyToBounds(FOCUS, { duration: reduce ? 0 : 1.1 }); openCourse(); });
 md.on('click', () => {
@@ -835,6 +866,7 @@ md.on('click', () => {
 
 const homeView = $('#homeView');
 /* الخريطة تملأ ما تبقى من الشاشة دون حاجة للتمرير */
+// ارتفاع الخريطة ليملأ الشاشة في الواجهة الأولى (مع ترك مكان شريط التلميح)
 function fitMapH() {
   const el = $('#map'); if (!el || homeView.hidden) return;
   const below = el.parentElement.nextElementSibling;   // شريط التلميح
@@ -850,9 +882,11 @@ if (veil) veil.addEventListener('click', () => { veil.classList.add('off'); setT
 const stage = $('#stage');
 let view = null;       // 'lessons' | 'lesson' | 'quiz' | 'result' | 'madinah'
 let curLesson = 0, attempt = null;
+// التمرير إلى منطقة الدروس
 function go(scroll = true) {
   if (scroll) { stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
 }
+// نافذة «دروس العهد المدني — قريبًا»
 function showMadinah() {
   openModal(`${head('دروس العهد المدني')}<div class="soon"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/></svg><b>قريبًا</b><p class="sub" style="margin:4px 0 0">هذا نموذج تجريبي، وستُضاف دروس العهد المدني في النسخة الكاملة.</p></div><div class="mrow"><button class="btn" type="button" data-close>إغلاق</button></div>`);
 }
@@ -861,10 +895,12 @@ function showMadinah() {
    تعرض درسًا واحدًا فقط: الدرس الذي وصل إليه الطالب الآن، مهما كان رقمه. */
 // مراحل المنهجية (التهيئة، الخطاف...) تنظيم داخلي لا يُعرض للطالب، ويظهر أثرها في خطوات صفحة الدرس.
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+// الدرس الحالي للطالب: أول درس مفتوح غير مجتاز، وإلا آخر درس (done = أتم الكل)
 function currentLesson() {
   const i = LESSONS.findIndex((_, k) => !isPassed(k) && isUnlocked(k));
   return i >= 0 ? { i, done: false } : { i: LESSONS.length - 1, done: true };
 }
+// بطاقة الدرس الحالي عند الضغط على نقطة مكة: محطاته على الخريطة والتقدم وزر المتابعة
 function openCourse() {
   const N = LESSONS.length, n = doneCount(), { i, done } = currentLesson(), l = LESSONS[i];
   const stations = (l.steps || []).map((st, k) => `<span><i class="num">${k + 1}</i>${esc(st.t)}</span>`).join('');
@@ -882,6 +918,7 @@ function openCourse() {
 
 /* ---------- الانتقال بين الخريطة الرئيسية وصفحة الدرس ---------- */
 const lessonView = $('#lessonView');
+// العودة من صفحة الدرس إلى الواجهة الأولى
 function showHome(opts = {}) {
   stopPlay(); lessonView.hidden = true; homeView.hidden = false; view = null;
   fitMapH(); updateRoute(); refreshMadinah();
@@ -897,6 +934,7 @@ const ptKey = ll => ll[0].toFixed(2) + ',' + ll[1].toFixed(2);
 const fmt = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const PLAY_SVG = '<svg class="fill" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE_SVG = '<svg class="fill" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', REPLAY_SVG = '<svg viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>';
+// خلفية خريطة الدرس تتبع اختيار الواجهة الأولى
 function lmSetBase() {
   if (lBase && lmap.hasLayer(lBase)) lmap.removeLayer(lBase);
   lmap.getContainer().classList.toggle('asoah', baseKey === 'asoah');
@@ -909,11 +947,13 @@ function lmSetBase() {
 const lbl = idx => { const a = idx.map(n => n + 1), run = a.every((v, k) => k === 0 || v === a[k - 1] + 1); return a.length > 2 && run ? `${a[0]}–${a[a.length - 1]}` : a.join('·'); };
 const spIcon = (g, state) => L.divIcon({ className: '', html: `<div class="sp ${state}"><i>${lbl(g.idx)}</i><b>${esc(g.name)}</b></div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
 const vframe = $('#vframe');
+// إطار يضم كل محطات الدرس (عرض عام قبل البدء)
 function overview(animate) {
   const pts = VP.groups.map(g => g.ll);
   const b = L.latLngBounds(pts).pad(0.5);
   if (animate && !reduce) lmap.flyToBounds(b, { duration: 1.1, maxZoom: 10 }); else lmap.fitBounds(b, { maxZoom: 10, animate: false });
 }
+// بناء خريطة الدرس i: محطات مرقمة، ومقاطع المسار بينها، وقائمة عناصر العرض (مقدمة، خطوات، خاتمة) بمددها
 function buildLessonMap(i) {
   const l = LESSONS[i]; VP.lesson = i;
   if (!lmap) lmap = L.map('lmap', { zoomControl: true, minZoom: 5, maxZoom: 14, attributionControl: false, zoomSnap: 0.25, zoomAnimation: !reduce, fadeAnimation: !reduce, scrollWheelZoom: false });
@@ -944,6 +984,7 @@ function buildLessonMap(i) {
   paintVintro(l); render(true); syncUi();
   // يبدأ التشغيل من lessonPhase('motion')
 }
+// شاشتا المقدمة والخاتمة للعرض المتحرك
 function paintVintro(l) {
   $('#vintro').innerHTML = `<span class="logo lg" role="img" aria-label="أسوة"></span><div class="k">أكاديمية السيرة النبوية · عرض توضيحي</div><div class="t">الدرس ${VP.lesson + 1}<br>${esc(l.title)}</div>`;
   $('#voutro').innerHTML = `<span class="logo lg" role="img" aria-label="أسوة"></span><div class="t">انتهى العرض التوضيحي</div><div class="k">والآن: مقطع الدرس</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" id="vToVideo">شاهد المقطع الآن</button><button type="button" class="btn" id="vReplay">↻ إعادة العرض</button></div><div class="cnt" id="vCnt"></div>`;
@@ -956,6 +997,7 @@ const SOUND_ON = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.
 const NARRATION = false;
 const NAR = { on: true, voice: null, ok: NARRATION && 'speechSynthesis' in window, speaking: false, idx: -1, word: -1, boundary: false, utt: null };
 try { NAR.on = localStorage.getItem('uswah.academy.sound') !== '0'; } catch (_) {}
+// اختيار صوت عربي من أصوات المتصفح للسرد (إن وُجد)
 function pickVoice() {
   if (!NAR.ok) return;
   const vs = speechSynthesis.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang));
@@ -963,6 +1005,7 @@ function pickVoice() {
   syncSound();
 }
 if (NAR.ok) { pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+// حالة زر الصوت حسب توفر صوت عربي
 function syncSound() {
   const b = $('#vSound'); if (!b) return;
   const avail = NAR.ok && !!NAR.voice;
@@ -970,6 +1013,7 @@ function syncSound() {
   b.title = avail ? (NAR.on ? 'إيقاف السرد الصوتي' : 'تشغيل السرد الصوتي') : 'لا يتوفر صوت عربي في هذا المتصفح';
 }
 const speakable = t => String(t || '').replace(/ﷺ/g, ' صلى الله عليه وسلم ').replace(/[«»"“”()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+// narCancel: إيقاف السرد؛ narSay: قراءة نص الخطوة idx بصوت المتصفح
 function narCancel() { if (!NAR.ok) return; NAR.utt = null; NAR.speaking = false; NAR.idx = -1; try { speechSynthesis.cancel(); } catch (_) {} }
 function narSay(idx) {
   if (!NAR.ok || !NAR.on || !NAR.voice) return;
@@ -1004,6 +1048,7 @@ syncSound();
 VP.seen = {};
 // العرض التوضيحي (الموشن جرافيك) متوقف حاليًا بطلب المركز؛ لإعادته اجعل MOTION = true فقط.
 const MOTION = false;
+// مرحلة صفحة الدرس: motion (العرض المتحرك) أو video (مقطع الدرس). إن كان MOTION = false يُعرض المقطع مباشرة
 function lessonPhase(ph) {
   if (!MOTION) ph = 'video';
   clearTimeout(VP.autoT);
@@ -1013,6 +1058,7 @@ function lessonPhase(ph) {
   else if (lmap) setTimeout(() => { lmap.invalidateSize(); if (VP.T === 0 || VP.ended) { seek(0); overview(false); if (!reduce) setTimeout(() => { if (VP.phase === 'motion' && !VP.playing) play(); }, 500); } }, 30);
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 }
+// بعد انتهاء العرض المتحرك: عدّ تنازلي 5 ثوانٍ ثم الانتقال إلى المقطع
 function onMotionEnd() {
   if (VP.phase !== 'motion') return;
   let n = 5; const tick = () => { const c = $('#vCnt'); if (c) c.textContent = n > 0 ? `ينتقل إلى المقطع خلال ${n} ثوانٍ…` : ''; if (n-- <= 0) { lessonPhase('video'); return; } VP.autoT = setTimeout(tick, 1000); };
@@ -1020,6 +1066,7 @@ function onMotionEnd() {
 }
 $('#vSkip').onclick = () => lessonPhase('video');
 
+// الدخول إلى عنصر العرض idx: تحديث البطاقة والمحطات والكاميرا والسرد
 function enterItem(idx, instant) {
   VP.idx = idx;
   if (VP.playing && !instant) narSay(idx); else if (!VP.playing) narCancel();
@@ -1063,6 +1110,7 @@ function enterItem(idx, instant) {
   else if (prev && ptKey(prev.ll) !== ptKey(st.ll)) lmap.flyToBounds(L.latLngBounds([prev.ll, st.ll]).pad(0.45), { duration: 1.3, maxZoom: 10 });
   else lmap.flyTo(st.ll, Math.max(lmap.getZoom(), 10), { duration: 1.1 });
 }
+// رسم لحظة الزمن VP.T: أي عنصر نشط، وكم رُسم من مقطع المسار، وكم ظهر من كلمات النص
 function render(instant) {
   const T = Math.min(VP.T, VP.total - 0.001);
   let idx = VP.items.findIndex(it => T >= it.start && T < it.start + it.dur); if (idx < 0) idx = VP.items.length - 1;
@@ -1086,6 +1134,7 @@ function render(instant) {
   VP.items.forEach((x, n) => { fills[n].firstElementChild.style.width = Math.max(0, Math.min(1, (VP.T - x.start) / x.dur)) * 100 + '%'; });
   $('#vTime').textContent = `${fmt(VP.T)} / ${fmt(VP.total)}`;
 }
+// أزرار التشغيل والوقت المعروض حسب حالة المشغل
 function syncUi() {
   vframe.classList.toggle('playing', VP.playing); vframe.classList.toggle('paused', !VP.playing);
   $('#vPlay').innerHTML = VP.playing ? PAUSE_SVG : (VP.ended ? REPLAY_SVG : PLAY_SVG);
@@ -1093,6 +1142,7 @@ function syncUi() {
   $('#vbig').setAttribute('aria-label', VP.ended ? 'إعادة العرض' : 'تشغيل العرض');
   $('#vRate').textContent = VP.rate + '×';
 }
+// حلقة التشغيل بـ requestAnimationFrame: تقدم الزمن حسب السرعة ثم render()
 function loop(now) {
   if (!VP.playing) return;
   const dt = Math.min(0.1, (now - VP.last) / 1000); VP.last = now;
@@ -1103,6 +1153,7 @@ function loop(now) {
   render(false);
   VP.raf = requestAnimationFrame(loop);
 }
+// تشغيل/إيقاف/إيقاف كامل/قفز إلى زمن t في العرض المتحرك
 function play() {
   if (VP.ended || VP.T >= VP.total) { VP.T = 0; VP.ended = false; VP.idx = -1; }
   VP.playing = true; VP.last = performance.now(); syncUi(); clearTimeout(VP.autoT);
@@ -1130,23 +1181,27 @@ vframe.addEventListener('keydown', e => {
 /* خطوات الدرس: التهيئة ← سؤال البداية (الخطاف) ← الدرس ← الاختبار */
 const lmapcard = $('.lmapcard'), lsteps = $('#lsteps');
 let lstep = 'hook';
+// تمييز الخطوة الحالية في شريط خطوات الدرس
 function markStep(k) {
   lstep = k; const order = ['hook', 'lesson', 'reading', 'quiz', 'enrich'], at = order.indexOf(k === 'mini' ? 'lesson' : k);
   lsteps.querySelectorAll('button').forEach((b, n) => { if (n === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('seen', n < at); });
   if (k !== 'lesson') { lmapcard.hidden = true; stage.hidden = false; stopPlay(); clearTimeout(VP.autoT); VP.phase = null; }
 }
 lsteps.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(b.dataset.s); });
+// عرض خطوة k من الدرس i (hook / lesson / reading / quiz / enrich)
 function setStep(k, i = curLesson) {
   curLesson = i;
   if (k === 'hook') renderHook(i); else if (k === 'lesson') renderLessonCard(i); else if (k === 'reading') renderReading(i); else if (k === 'enrich') renderEnrich(i); else startQuiz(i);
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 }
+// فتح صفحة الدرس i على الخطوة المطلوبة (افتراضيًا التهيئة)
 function openLesson(i, step = 'hook') {
   curLesson = i; view = 'lesson';
   homeView.hidden = true; lessonView.hidden = false;
   buildLessonMap(i);
   setStep(step, i);
 }
+// التهيئة: سؤال البداية (الخطّاف) قبل الدرس
 function renderHook(i) {
   view = 'hook'; markStep('hook');
   const l = LESSONS[i], h = l.hook;
@@ -1166,6 +1221,7 @@ function renderHook(i) {
     if (ok) burst();
   });
 }
+// بطاقة الدرس: المقطع وأسئلته القصيرة
 function renderLessonCard(i) {
   view = 'lesson'; curLesson = i; markStep('lesson');
   const l = LESSONS[i];
@@ -1184,6 +1240,7 @@ function renderLessonCard(i) {
 
 /* ---------- أسئلة الدرس: تقويم سريع قصير بعد المقطع (بلا درجة نجاح) ---------- */
 const MINI_LEN = 5;
+// mkQ: سؤال بخيارات مخلوطة (الصحيح دائمًا أول خيار في البيانات)؛ renderMini: الأسئلة القصيرة بعد المقطع
 function mkQ(q, src) { const opts = shuffle([0, 1, 2, 3]).map(k => ({ t: q[1 + k], ok: k === 0 })); return { q: q[0], opts, ex: q[5], ans: null, src }; }
 function renderMini(i) {
   const l = LESSONS[i], box = $('#mini');
@@ -1204,6 +1261,7 @@ function renderMini(i) {
 }
 
 /* ---------- القراءة الموجهة: نص بحروفه (لا يُعرض مصدره في النموذج) ---------- */
+// القراءة الموجهة: نص بحروفه مع أسئلته
 function renderReading(i) {
   view = 'reading'; markStep('reading');
   const l = LESSONS[i], r = l.reading;
@@ -1222,6 +1280,7 @@ function renderReading(i) {
 }
 
 /* ---------- الإثراءات: الصفحة الأخيرة بعد الدرس ---------- */
+// الإثراءات: رمز QR للخريطة التفاعلية والانتقال للدرس التالي
 function renderEnrich(i) {
   view = 'enrich'; markStep('enrich');
   const l = LESSONS[i], next = LESSONS[i + 1], passed = isPassed(i);
@@ -1240,6 +1299,7 @@ function renderEnrich(i) {
 
 /* ---------- الاختبار ---------- */
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// اختيار QUIZ_LEN سؤالًا عشوائيًا من بنك الدرس، مع تفضيل ما لم يُسأل في المحاولات السابقة
 function pickQuestions(l) {
   const pool = l.questions.map((_, i) => i);
   let used = S.used[l.id] || [];
@@ -1252,6 +1312,7 @@ function pickQuestions(l) {
   const fromRead = nRead ? shuffle(l.reading.questions).slice(0, nRead).map(q => mkQ(q, 'reading')) : [];
   return shuffle(fromLesson.concat(fromRead));
 }
+// بدء اختبار الدرس i
 function startQuiz(i) {
   view = 'quiz'; curLesson = i; markStep('quiz');
   const l = LESSONS[i];
@@ -1259,6 +1320,7 @@ function startQuiz(i) {
   renderQuiz();
   go();
 }
+// عرض أسئلة المحاولة الحالية
 function renderQuiz() {
   const l = LESSONS[attempt.lesson];
   const qs = attempt.qs.map((x, n) => `<div class="q" id="q${n}"><h3><span class="qn num">${n + 1}</span><span>${esc(x.q)}${x.src === 'reading' ? ' <em class="qsrc">من القراءة الموجهة</em>' : ''}</span></h3>${x.opts.map((o, k) => `<label class="opt"><input type="radio" name="q${n}" value="${k}" ${x.ans === k ? 'checked' : ''}><span>${esc(o.t)}</span></label>`).join('')}</div>`).join('');
@@ -1277,10 +1339,12 @@ function renderQuiz() {
   }));
   updQuizBar();
 }
+// عداد الأسئلة المجاب عنها
 function updQuizBar() {
   const n = attempt.qs.filter(x => x.ans !== null).length;
   $('#qcount').textContent = n; $('#qbar').style.width = (n / QUIZ_LEN * 100) + '%';
 }
+// التصحيح: ينبّه إلى أول سؤال لم يُجب عنه، وإلا يحسب الدرجة ويحفظ الاجتياز وأفضل درجة
 function submitQuiz() {
   const miss = attempt.qs.findIndex(x => x.ans === null);
   if (miss >= 0) {
@@ -1296,6 +1360,7 @@ function submitQuiz() {
   save();
   showResult(score, pass, unlockedNext);
 }
+// احتفال (قصاصات ملونة) عند الاجتياز
 function burst() {
   if (reduce) return;
   const box = document.createElement('div'); box.className = 'confetti'; document.body.appendChild(box);
@@ -1307,6 +1372,7 @@ function burst() {
   }
   setTimeout(() => box.remove(), 3600);
 }
+// صفحة النتيجة: الدرجة، والإجابات الصحيحة مع الشرح، والخطوة التالية
 function showResult(score, pass, newlyPassed) {
   view = 'result';
   const i = attempt.lesson, l = LESSONS[i], next = LESSONS[i + 1];
@@ -1339,16 +1405,19 @@ function showResult(score, pass, newlyPassed) {
 
 /* ---------- القائمة الشخصية ---------- */
 const menu = $('#menu'), avatarBtn = $('#avatarBtn');
+// قائمة الصورة الرمزية (الملف الشخصي، مسار التعلم، خروج)
 function closeMenu() { menu.hidden = true; avatarBtn.setAttribute('aria-expanded', 'false'); }
 avatarBtn.addEventListener('click', e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; avatarBtn.setAttribute('aria-expanded', String(open)); });
 document.addEventListener('click', e => { if (!e.target.closest('.user')) closeMenu(); if (!e.target.closest('.search')) closeResults(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeResults(); closeModal(); } });
 const modal = $('#modal'), mcard = $('#mcard');
+// فتح النافذة العامة؛ from = إحداثيات تنبثق منها البطاقة بالحركة (من موضع النقطة على الخريطة)
 function openModal(html, cls = '', from = null) { mcard.className = 'mcard' + (cls ? ' ' + cls : ''); mcard.innerHTML = html; mcard.style.transformOrigin = ''; modal.hidden = false;
   if (from) { const r = mcard.getBoundingClientRect(), pt = map.latLngToContainerPoint(from), mr = map.getContainer().getBoundingClientRect(); mcard.style.transformOrigin = Math.round(mr.left + pt.x - r.left) + 'px ' + Math.round(mr.top + pt.y - r.top) + 'px'; } const x = mcard.querySelector('.mx'); if (x) x.focus(); }
 function closeModal() { modal.hidden = true; mcard.innerHTML = ''; }
 modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.mx') || e.target.closest('[data-close]')) closeModal(); });
 const head = t => `<div class="mh"><h3 id="mt">${t}</h3><button class="mx" type="button" aria-label="إغلاق">✕</button></div>`;
+// مسار التعلم: حالة كل درس (مجتاز / مفتوح / مقفل)
 function stepsHtml() {
   const rows = LESSONS.map((l, i) => {
     const d = isPassed(i), o = isUnlocked(i);
@@ -1383,6 +1452,7 @@ const INDEX = [
 ];
 const qIn = $('#q'), resBox = $('#results');
 let shown = [];
+// البحث: يطابق الدروس ومحطاتها وأسئلتها، والنتيجة تفتح الدرس أو تنقل إلى المكان
 function closeResults() { resBox.hidden = true; }
 function runSearch() {
   const ws = norm(qIn.value).split(/\s+/).filter(Boolean);
@@ -1401,6 +1471,7 @@ resBox.addEventListener('click', e => { const b = e.target.closest('[data-k]'); 
 function pick(k) { const x = shown[k]; closeResults(); qIn.value = ''; qIn.blur(); if (x) x.act(); }
 
 /* ---------- أدوات العرض ---------- */
+// أداة عرض: مسح تقدم الطالب والعودة إلى البداية
 function resetDemo() {
   S = { passed: {}, best: {}, used: {}, unlockAll: false }; save();
   attempt = null; closeModal(); renderProgress(); refreshMadinah(); stage.innerHTML = ''; showHome({ scroll: false });

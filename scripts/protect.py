@@ -48,7 +48,7 @@ SALT = hashlib.sha256(b"uswah-gate-v1").digest()[:16]  # public; only has to be 
 
 # wrapper file -> (blob, path prefix back to the site root, script injected into <head> after decrypting)
 # صفحة الدخول → (أي ملف مشفّر تفتحه، المسار للرجوع إلى جذر الموقع، سكربت يُحقن بعد فك التشفير ليحدد التبويب الظاهر)
-# عدة صفحات تفتح الملف نفسه uswah مع تبويب مختلف عبر window.__PAGE__.
+# عدة صفحات تفتح الملف نفسه uswah مع تبويب مختلف عبر متغير الصفحة الذي يحقنه العنصر الثالث (window.PAGE بشرطتين سفليتين قبله وبعده).
 PAGES = {
     "index.html": ("uswah", "", ""),
     "uswah.html": ("uswah", "", ""),

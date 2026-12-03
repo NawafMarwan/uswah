@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- صفحة «خطة نشر المحتوى» المستقلة (قبل التشفير بـ protect.py). بياناتها في كتلة seed يحدّثها fetch_stats.py من data/plan.json، -->
+<!-- وتحاول الصفحة أيضًا جلب data/plan.json الأحدث عند فتحها. تقويم شهري مع تصفية حسب المشروع. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -225,12 +227,14 @@ const state = { month: '', project: 'all' };
 const color = name => PLAN_COLORS[Math.max(0, plan.projects.indexOf(name)) % PLAN_COLORS.length];
 const weekStart = d => d - (new Date(d * DAY).getUTCDay() % 7); // weeks start on Sunday
 
+// قراءة بيانات الخطة والتحقق من التواريخ
 function load(j) {
   if (j && Array.isArray(j.items) && Array.isArray(j.projects)) {
     plan = { updated: j.updated || '', projects: j.projects, items: j.items.filter(i => validDate(i.date)) };
   }
 }
 
+// رسم التقويم الشهري والقادم في الخطة حسب الشهر والمشروع المختارين
 function render() {
   const body = $('#planBody');
   if (!plan || !plan.items.length) {
@@ -292,6 +296,7 @@ $('#planProjects').addEventListener('click', e => { const b = e.target.closest('
 const root = document.documentElement;
 const SUN = 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z';
 const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+// السمة الفاتحة/الداكنة (uswah.theme مشتركة مع كل صفحات الموقع)
 function applyTheme(t) {
   if (t) root.dataset.theme = t; else delete root.dataset.theme;
   const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;

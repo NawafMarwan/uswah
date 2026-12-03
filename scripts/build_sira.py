@@ -90,7 +90,6 @@ def main():
         for s in e.get("sources", []):
             if not s.get("quote") or not s.get("page"):          # شرط: نص منقول + رقم صفحة لكل مصدر
                 errors.append(f"{e['id']}: source without quote/page")
-        names = e.get("place_names_ar") or {}
         ids = [aliases.get(p, p) for p in e.get("places", [])]
         rt = [aliases.get(p, p) for p in e.get("route", [])]
         for p in ids + rt:
