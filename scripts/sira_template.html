@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- ===================================================================================== -->
+<!-- قالب «خريطة السيرة النبوية التفاعلية» — المصدر الذي يُبنى منه _src/sira-map.html -->
+<!-- البناء: python3 scripts/build_sira.py (يضع مكان العلامات النائبة المكتوبة بشرطتين سفليتين: مكتبة Leaflet والشعار وبيانات الأحداث) -->
+<!-- ثم يُشفَّر الناتج بسير العمل (scripts/protect.py) ويُفتح من صفحة الدخول sira-map.html. -->
+<!-- لا تعدّل _src/sira-map.html مباشرة: يُستبدل عند كل بناء. عدّل هذا القالب أو بيانات data/sira/. -->
+<!-- الأقسام: CSS (الألوان والشريط والخريطة والوضع الروائي واللوحات) ← HTML (الشريط، المقدمة، المسرح، اللوحات) ← JS (البيانات، الخريطة، القصة، التشغيل، البحث، السمة). -->
+<!-- ===================================================================================== -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -7,12 +14,14 @@
 <meta name="description" content="خريطة تفاعلية تحكي السيرة النبوية بالترتيب، موثّقة بالمصادر والجزء والصفحة.">
 <meta name="theme-color" content="#3a2236">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 60V30Q8 22 16 18L32 8l16 10q8 4 8 12v30' fill='none' stroke='%239a7c6a' stroke-width='6'/%3E%3Cpath d='M18 60V34q0-5 5-8l9-6 9 6q5 3 5 8v26' fill='none' stroke='%236e8fa3' stroke-width='6'/%3E%3C/svg%3E">
+<!-- خط الهوية IBM Plex Sans Arabic من Google Fonts (إن تعذّر التحميل يُستعمل خط النظام) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 __LEAFLET_CSS__
 
+/* هذا الجزء مشترك بين صفحات الموقع (ينسخ تصميم شريط الصفحة الرئيسية)؛ عدّله في كل الصفحات معًا إن غيّرته. */
 /* ===== شريط التنقل: قائمة منسدلة على الشاشات الضيقة ===== */
 .navbtn{display:none;align-items:center;gap:8px;appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 .navbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -73,6 +82,7 @@ button{font:inherit;color:inherit}
 .logo{background:var(--logo) center/contain no-repeat}
 .theme-logo{filter:var(--logo-filter)}
 
+/* الشريط العلوي: الشعار وروابط الصفحات وزر السمة */
 /* top bar */
 .topbar{position:sticky;top:0;z-index:1200;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:12px;height:64px}
@@ -92,6 +102,7 @@ button{font:inherit;color:inherit}
 @media (max-width:700px){.tab{padding:7px 9px;font-size:12.5px}.tab svg{display:none}.brand-text{display:none}.topbar .icon-btn{flex:none}.tabs{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;margin-inline-start:8px}.tabs::-webkit-scrollbar{display:none}.topbar .wrap{gap:8px}}
 .topbar .icon-btn{margin-inline-start:auto}
 
+/* المقدمة: عنوان الصفحة ووصفها */
 /* hero */
 .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3a2236 0%,#4d2f48 62%,#5c3550 100%);color:#fffaf6}
 .hero .shape{position:absolute;inset-inline-start:-60px;top:-70px;width:280px;height:280px;border-radius:50%;border:40px solid rgba(194,112,61,.26)}
@@ -107,6 +118,7 @@ main{padding-block:18px 48px}
 .panel-h h2{margin:0;font-size:18px}
 .panel-h p{margin:0;font-size:13px;color:var(--muted)}
 
+/* المسرح: إطار الخريطة وأزرار نوع الخريطة والتكبير */
 /* stage: map + controls */
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
 .mapbox{position:relative}
@@ -120,6 +132,7 @@ main{padding-block:18px 48px}
 .leaflet-control-zoom a{color:var(--ink)!important;background:var(--surface)!important;border-color:var(--line)!important}
 .dark-tiles .leaflet-tile-pane{filter:brightness(.62) contrast(1.15) saturate(.85)}
 
+/* علامات الأماكن على الخريطة: active (مكان الحدث الحالي) / visited (زاره المسار سابقًا) / area (منطقة تقريبية) / hide و nolabel للتخفيف عند التصغير */
 /* markers */
 .wnote{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
 .pm{position:relative;display:flex;align-items:center;gap:6px;transform:translate(-7px,-7px);white-space:nowrap;pointer-events:auto;cursor:pointer;direction:rtl}
@@ -142,6 +155,7 @@ main{padding-block:18px 48px}
 @keyframes march{to{stroke-dashoffset:-18}}
 @media (prefers-reduced-motion:reduce){.route-line,.pm.active i{animation:none}}
 
+/* الملصق الافتتاحي (#poster)، بطاقة الفصل (#chapcard)، بطاقة المشهد (#scene)، شريط العمر وأزرار الفصول (#lifeline / #chapnav) */
 /* ===== الوضع الروائي ===== */
 .story{position:absolute;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
 .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(18,9,16,.5) 100%);box-shadow:inset 0 0 140px 10px color-mix(in srgb,var(--tint,transparent) 38%,transparent);transition:box-shadow .9s}
@@ -208,6 +222,7 @@ body.present .lifeline{display:none}
 @media (max-width:700px){.scene{inset-inline:8px;bottom:8px;width:auto;max-height:62%;padding:11px 14px 13px}.scene h2{font-size:19px}.chapcard h2{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.scene .sc-x .w{animation:none;opacity:1}.chapcard.show{animation:none;opacity:1}}
 
+/* أزرار التشغيل والسابق والتالي والسرعة وشريط تقدم المدة */
 /* controls */
 .controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
 .cbtns{display:flex;align-items:center;gap:8px}
@@ -232,6 +247,7 @@ body.present .lifeline{display:none}
   .cright{justify-self:center;flex-wrap:wrap;justify-content:center}
 }
 
+/* شريط العلامات: علامة لكل حدث بلون مرحلته، والضغط عليها ينقل إليه */
 /* timeline ticks */
 .ticks{display:flex;gap:3px;padding:0 14px 14px;overflow-x:auto;scrollbar-width:thin}
 .tick{appearance:none;flex:1 0 14px;min-width:14px;height:22px;border:0;border-radius:5px;background:var(--c,var(--taupe));opacity:.38;cursor:pointer;position:relative}
@@ -242,6 +258,7 @@ body.present .lifeline{display:none}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 
+/* لوحة تفاصيل الحدث (مطوية افتراضيًا وتُفتح بزر «التفاصيل والمصادر الكاملة») */
 /* event panel */
 .event{margin-top:16px}
 .ph{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--c,var(--copper-ink))}
@@ -280,6 +297,7 @@ body.present .lifeline{display:none}
 .intro b{color:var(--copper-ink)}
 .cover{margin-top:10px;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
 
+/* قائمة الأحداث والبحث والتصفية بالفصل والنوع */
 /* list */
 .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .li{appearance:none;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;cursor:pointer;border-inline-start:4px solid var(--c,var(--copper));display:grid;gap:2px}
@@ -313,6 +331,7 @@ footer a{color:#e8a77a;text-decoration:none;font-weight:600}
 footer small{display:block;margin-top:10px;color:#a8949f;font-size:12.5px}
 
 
+/* نافذة بطاقة الكتاب أو تعريف العَلَم */
 /* info modal (books / people) */
 .modal{position:fixed;inset:0;z-index:4000;background:rgba(27,17,24,.62);display:grid;place-items:center;padding:16px}
 .modal[hidden]{display:none}
@@ -333,6 +352,7 @@ footer small{display:block;margin-top:10px;color:#a8949f;font-size:12.5px}
 .chip.person.def{cursor:pointer;border-style:solid}
 .chip.person.def:hover{border-color:var(--copper)}
 .src summary .binfo{appearance:none;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;font:inherit;font-size:12px;font-weight:600;padding:0 10px;cursor:pointer;color:var(--copper-ink);margin-inline-start:auto}
+/* نافذة المكان على الخريطة، ووضع العرض للمحاضرات (ملء الشاشة مع شرح مختصر) */
 /* place popup + present mode */
 .leaflet-popup-content-wrapper{border-radius:16px;background:var(--surface);color:var(--ink);direction:rtl;box-shadow:var(--shadow)}
 .leaflet-popup-tip{background:var(--surface)}
@@ -369,6 +389,7 @@ body.present .controls{background:var(--surface)}
 </head>
 <body>
 
+<!-- الشريط العلوي (روابط بلا .html: /stats/ و /plan/ ... تعمل بعد صفحة الدخول) -->
 <header class="topbar">
   <div class="wrap">
     <div class="brand">
@@ -387,6 +408,7 @@ body.present .controls{background:var(--surface)}
   </div>
 </header>
 
+<!-- مقدمة الصفحة -->
 <section class="hero">
   <div class="shape"></div><div class="shape2"></div>
   <div class="wrap">
@@ -398,6 +420,7 @@ body.present .controls{background:var(--surface)}
 
 <main>
   <div class="wrap">
+    <!-- المسرح: الخريطة وفوقها طبقات القصة (الملصق، بطاقة الفصل، بطاقة المشهد)، وتحتها أزرار التشغيل وشريط العمر -->
     <section class="stage" aria-label="الخريطة">
       <div class="mapbox">
         <div id="map" role="application" aria-label="خريطة تفاعلية"></div>
@@ -441,8 +464,10 @@ body.present .controls{background:var(--surface)}
       <div class="legend" id="legend"></div>
     </section>
 
+    <!-- لوحة الحدث: تملؤها renderEvent() -->
     <section class="panel event collapsed" id="eventPanel" aria-live="polite"></section>
 
+    <!-- قائمة الأحداث مع البحث والتصفية: تملؤها renderList() -->
     <section class="panel" id="listPanel" style="margin-top:16px">
       <div class="panel-h"><h2>أحداث الرحلة بالترتيب</h2><p id="listNote"></p></div>
       <div class="filters" id="filters">
@@ -465,13 +490,16 @@ body.present .controls{background:var(--surface)}
 </footer>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard" id="mCard"></div></div>
+<!-- بيانات الأحداث والأماكن والكتب والأعلام (JSON) يحقنها build_sira.py؛ تُقرأ في JS باسم DATA -->
 <script id="seed" type="application/json">__SEED__</script>
 <script>
+<!-- مكتبة الخرائط Leaflet مضمّنة كاملة (من scripts/vendor/leaflet.js) فلا تعتمد الصفحة على شبكة خارجية لها -->
 __LEAFLET_JS__
 </script>
 <script>
 (() => {
 'use strict';
+// أدوات عامة: $ للبحث عن عنصر، esc لتهريب النصوص قبل إدراجها في HTML (يمنع كسر الصفحة)، store للتخزين المحلي الآمن (يتحمل تعطّل localStorage)، reduce = تفضيل تقليل الحركة في النظام
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
@@ -485,6 +513,7 @@ try { const t = document.querySelector('.tab[aria-current="page"]'); if (t && t.
 let DATA = { events: [], places: {}, regions: [], meta: {} };
 try { DATA = JSON.parse($('#seed').textContent); } catch {}
 const EV = DATA.events, PL = DATA.places, BOOKS = DATA.books || {}, PEOPLE = DATA.people || {}, PEOPLE_IDX = DATA.people_index || {};
+// المراحل: المفتاح ← [الاسم الظاهر، لون المرحلة من متغيرات CSS]. مرحلة جديدة في البيانات تحتاج سطرًا هنا ولونًا في CSS
 const PHASES = {
   'pre':          ['الإرهاصات (قبل البعثة)', 'var(--c-pre)'],
   'makki-secret': ['الدعوة السرية', 'var(--c-secret)'],
@@ -493,16 +522,19 @@ const PHASES = {
   'madani':       ['العهد المدني', 'var(--c-madani)'],
   'final':        ['الأيام الأخيرة', 'var(--c-final)'],
 };
+// ph(e): اسم مرحلة الحدث ولونها؛ refOf(s): «ج2 ص15» من بيانات المصدر
 const ph = e => PHASES[e.phase] || ['السيرة النبوية', 'var(--copper)'];
 const refOf = s => `${s.volume != null ? 'ج' + s.volume + ' ' : ''}ص${s.page}`;
 
 /* ---------- map ---------- */
+// إنشاء الخريطة: حدود العرض الافتراضي (الجزيرة العربية وما حولها) وحدود التحريك القصوى
 const map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 16, worldCopyJump: false, zoomSnap: 0.25, attributionControl: false, zoomAnimation: !reduce, fadeAnimation: !reduce });
 L.control.zoom({ zoomInTitle: 'تكبير', zoomOutTitle: 'تصغير' }).addTo(map);
 const WORLD_BOUNDS = L.latLngBounds([[8, 27], [43, 64]]);
 map.fitBounds(WORLD_BOUNDS, { padding: [8, 8] });
 map.setMaxBounds(L.latLngBounds([[-5, 10], [55, 85]]));
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+// طبقات الخلفية من Esri (تضاريس / ظل تضاريس / قمر صناعي)؛ الاختيار يُحفظ في التخزين المحلي (sira.layer3). إن فشل تحميل البلاطات يظهر تنبيه #tileWarn
 const LAYERS = {
   terrain: L.tileLayer(ESRI + 'World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 16 }),
   relief:  L.tileLayer(ESRI + 'World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 16 }),
@@ -511,6 +543,7 @@ const LAYERS = {
 let baseKey = store.get('sira.layer3', 'terrain'); if (!LAYERS[baseKey]) baseKey = 'terrain';
 let tileOk = 0, tileErr = 0;
 Object.values(LAYERS).forEach(l => { l.on('tileload', () => { tileOk++; $('#tileWarn').hidden = true; }); l.on('tileerror', () => { tileErr++; if (!tileOk && tileErr > 6) $('#tileWarn').hidden = false; }); });
+// تبديل طبقة الخلفية وتحديث حالة الأزرار؛ الصنف sat على body يفتّح أسماء الأقاليم فوق صور القمر الصناعي
 function setBase(k) {
   Object.values(LAYERS).forEach(l => map.hasLayer(l) && map.removeLayer(l));
   LAYERS[k].addTo(map); baseKey = k; store.set('sira.layer3', k); document.body.classList.toggle('sat', k === 'imagery');
@@ -527,6 +560,7 @@ const evPlaces = new Set(); EV.forEach(e => (e.places || []).concat(e.route || [
 const shortName = n => { const t = String(n).replace(/\s*[(（].*$/, '').trim(); return t || n; };
 const dupCount = {};
 const markers = {}, areas = {};
+// علامة لكل مكان ورد في حدث؛ الأماكن المتطابقة الإحداثيات تُزاح عموديًا حتى لا تتراكب أسماؤها؛ المنطقة التقريبية لها دائرة منقطة تظهر عند الحاجة
 for (const id of evPlaces) {
   const p = PL[id]; if (!p) continue;
   const key = p.ll[0].toFixed(3) + ',' + p.ll[1].toFixed(3);
@@ -537,6 +571,7 @@ for (const id of evPlaces) {
   if (p.q === 'area') areas[id] = L.circle(p.ll, { radius: p.r || 14000, weight: 1.5, dashArray: '4 6', color: '#9a7c6a', fillOpacity: .1, interactive: false });
 }
 const elOf = id => markers[id] && markers[id]._icon && markers[id]._icon.querySelector('.pm');
+// تحديث حالة كل العلامات حسب الحدث الحالي ومستوى التكبير (إخفاء/إظهار الاسم، المزار سابقًا، النشط)، ثم منع تراكب الأسماء
 function refreshMarkers() {
   const z = map.getZoom();
   const cur = EV[idx] || null;
@@ -581,6 +616,7 @@ map.on('zoomend moveend', refreshMarkers);
 
 // routes
 let routeLayer = L.layerGroup().addTo(map), pastLayer = L.layerGroup().addTo(map);
+// رسم مسار الحدث الحالي (يُرسم تدريجيًا بـ growLine) مع آخر 3 مسارات سابقة باهتة؛ الرسائل بخط مختلف لأن الخط يبيّن الجهة لا الطريق
 function drawRoutes() {
   routeLayer.clearLayers(); pastLayer.clearLayers();
   let shownPast = 0;
@@ -595,6 +631,7 @@ function drawRoutes() {
   }
 }
 
+// رسم الخط تدريجيًا خلال ms ملّي ثانية (مع تباطؤ في النهاية). growLine.id يلغي الرسم القديم إن بدأ رسم جديد
 function growLine(pl, pts, ms) {
   const seg = [0]; for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + map.distance(pts[i - 1], pts[i]));
   const tot = seg[seg.length - 1] || 1, t0 = performance.now(), my = ++growLine.id;
@@ -610,6 +647,7 @@ function growLine(pl, pts, ms) {
   })(t0);
 }
 growLine.id = 0;
+// أين تتجه الكاميرا للحدث: نقطة واحدة/أماكن متقاربة ← تقريب على المركز، وإلا ← إطار يضم كل الأماكن
 function targetFor(e) {
   const ids = (e.route && e.route.length > 1 ? e.route : e.places || []).filter(x => PL[x]);
   const pts = ids.map(x => PL[x].ll);
@@ -619,6 +657,7 @@ function targetFor(e) {
   if (pts.length === 1 || km < 6) return { c: b.getCenter(), z: km < 2 ? 14 : 13 };
   return { b, maxZ: km < 60 ? 11 : 9 };
 }
+// تحريك الكاميرا إلى الحدث (فوري إن كان المستخدم يفضّل تقليل الحركة)
 function flyTo(e) {
   const t = targetFor(e); if (!t) return;
   const opts = { duration: reduce ? 0 : 1.8, animate: !reduce, padding: [60, 60] };
@@ -626,6 +665,7 @@ function flyTo(e) {
 }
 
 /* ---------- القصة: فصول وعمر النبي ﷺ ---------- */
+// فصول القصة: كل فصل يجمع أحداثًا متتالية (المدني مقسّم حسب السنة الهجرية). CHAP_OF[i] = فصل الحدث i، و CHAPS قائمة الفصول الموجودة فعلًا
 const CHAP_DEFS = {
   pre:    { name: 'الإرهاصات', tag: 'قبل أن ينزل الوحي: جزيرة تنتظر، وبيتٌ يحرسه ربه، ويتيمٌ يولد في عام الفيل' },
   secret: { name: 'الدعوة السرية', tag: 'ثلاث سنين من الكتمان، ونورٌ يسري في الخفاء' },
@@ -651,6 +691,7 @@ const CHAPS = [...new Set(CHAP_OF)].map((k, n) => { const first = CHAP_OF.indexO
 const chapOf = i => CHAPS.find(c => c.k === CHAP_OF[i]);
 const scenes = n => n === 1 ? 'مشهد واحد' : n === 2 ? 'مشهدان' : n <= 10 ? n + ' مشاهد' : n + ' مشهدًا';
 const yrs = n => n <= 0 ? 'عند مولده' : n === 1 ? 'سنة' : n === 2 ? 'سنتان' : n <= 10 ? n + ' سنين' : n + ' سنة';
+// عمر النبي ﷺ عند الحدث: من age/age_label إن وُجدا، وإلا تقديرًا: 52 + السنة الهجرية، أو 39 + سنة البعثة. يعيد null إن تعذّر
 function ageOf(e) {
   const d = e.date || {}, a = e.age != null ? e.age : d.age, lab = e.age_label || d.age_label;
   if (a != null) return { v: a, t: lab || (a <= 0 ? 'عند مولده ﷺ' : 'عمره ﷺ ' + yrs(Math.round(a))) };
@@ -660,6 +701,7 @@ function ageOf(e) {
   return null;
 }
 const cleanQuote = t => String(t || '').replace(/\s*\[[^\]]{1,8}\]/g, '').replace(/\s*\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+// أول نص منقول مناسب الطول من مصادر الحدث (يُقص عند 210 أحرف على حدود كلمة) لعرضه في بطاقة المشهد
 function pickQuote(e) {
   for (const s of e.sources || []) {
     let q = cleanQuote(s.quote); if (q.length < 28) continue;
@@ -669,6 +711,7 @@ function pickQuote(e) {
   return null;
 }
 let holdExtra = 0, lastChap = null, chapTimer = null;
+// بطاقة الفصل المتحركة (اسم الفصل ووصفه وعدد مشاهده ومدى العمر) تظهر 2.9 ثانية؛ أثناء التشغيل الآلي تُضاف مدتها إلى وقت المشهد (holdExtra)
 function showChapter(c, auto) {
   const card = $('#chapcard'), scene = $('#scene');
   if (reduce) { holdExtra = 0; return; }
@@ -683,6 +726,7 @@ function showChapter(c, auto) {
   chapTimer = setTimeout(() => { card.hidden = true; card.classList.remove('show'); scene.classList.remove('wait'); }, 2900);
   if (auto) holdExtra = 2.9;
 }
+// بطاقة المشهد فوق الخريطة: الفصل ورقم المشهد والتاريخ والعمر والعنوان، والملخص يظهر كلمة كلمة، ثم اقتباس المصدر والأعلام
 function renderScene() {
   const poster = $('#poster'), scene = $('#scene'), e = EV[idx];
   poster.classList.toggle('gone', idx >= 0);
@@ -700,6 +744,7 @@ function renderScene() {
     <div class="sc-act"><button type="button" data-details>التفاصيل والمصادر الكاملة</button></div>`;
   scene.hidden = false; scene.scrollTop = 0; scene.classList.remove('in'); void scene.offsetWidth; scene.classList.add('in');
 }
+// الملصق الافتتاحي: زر «ابدأ الرحلة» وأزرار الفصول
 function renderPoster() {
   const po = $('#poster');
   po.innerHTML = `<span class="logo lg" role="img" aria-label="أسوة"></span><div class="k">نتعلم.. لنتأسى</div><h2>رحلة السيرة النبوية</h2>
@@ -710,6 +755,7 @@ function renderPoster() {
 function renderChapNav() {
   $('#chapnav').innerHTML = CHAPS.map(c => `<button type="button" data-chap="${c.n}" style="--c:${c.color}"><i></i>${esc(c.name)}<small class="num">${c.count}</small></button>`).join('');
 }
+// شريط العمر أسفل الخريطة: عمره ﷺ والفصل الحالي، وتمييز أزرار الفصول المنجزة والحالية
 function updLife() {
   const e = EV[idx], ch = idx >= 0 ? chapOf(idx) : null, a = e ? ageOf(e) : null;
   $('#llAge').textContent = a ? a.t : (idx < 0 ? 'ابدأ الرحلة من الفصل الأول، أو اختر فصلًا' : '');
@@ -717,6 +763,7 @@ function updLife() {
   document.querySelectorAll('#chapnav button').forEach(b => { const n = +b.dataset.chap; b.classList.toggle('cur', !!ch && ch.n === n); b.classList.toggle('done', !!ch && n < ch.n); });
   const cur = document.querySelector('#chapnav button.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
+// يعرض بطاقة الفصل فقط عند الدخول إلى فصل جديد
 function enterChapterIfNew(auto) {
   const c = idx >= 0 ? chapOf(idx) : null;
   if (c && (!lastChap || lastChap.k !== c.k)) showChapter(c, auto);
@@ -726,8 +773,10 @@ function enterChapterIfNew(auto) {
 /* ---------- panel ---------- */
 let idx = -1, playing = false, timer = null, speed = store.get('sira.speed', 1), selPlace = null;
 const words = s => String(s || '').split(/\s+/).filter(Boolean).length;
+// مدة بقاء المشهد بالثواني (9–30): أطول للأحداث المهمة والنصوص الطويلة؛ تُقسم على السرعة المختارة
 const dwell = e => Math.min(30, Math.max(9, 7 + (e.importance || 3) * 2.5 + words(e.summary + ' ' + e.details) / 18));
 
+// بطاقة المكان داخل لوحة الحدث: الاسم ودرجة دقة موضعه واسمه اليوم ونص البلادي إن وُجد وأحداثه
 function placeCard(id) {
   const p = PL[id]; if (!p) return '';
   const evs = EV.map((e, i) => ({ e, i })).filter(x => (x.e.places || []).includes(id));
@@ -739,6 +788,7 @@ function placeCard(id) {
     <div class="modern">${p.modern ? 'الموضع اليوم: ' + esc(p.modern) : ''}</div>${note}
     <div class="evs">${evs.map(x => `<button type="button" class="chip" data-go="${x.i}">${esc(x.e.title.length > 42 ? x.e.title.slice(0, 42) + '…' : x.e.title)}</button>`).join('')}</div></div>`;
 }
+// محتوى لوحة الحدث قبل بدء الرحلة (ترحيب وجملة التغطية من manifest)
 function renderIntro() {
   const cov = (DATA.meta && DATA.meta.coverage) || '';
   $('#eventPanel').innerHTML = `<div class="intro"><div class="ph" style="--c:var(--copper)"><i></i>مرحبًا بك</div>
@@ -746,6 +796,7 @@ function renderIntro() {
     <p class="summary">اضغط <b>«تشغيل الرحلة»</b> لتبدأ الخريطة بعرض الأحداث بالترتيب، وتنتقل بين الأماكن وتقف عند كل حدث بقدر أهميته. يمكنك <b>الإيقاف المؤقت</b> في أي لحظة للقراءة، أو تكبير الخريطة وتصغيرها، أو الضغط على أي مكان لتعرف عنه، أو الانتقال لأي حدث من الشريط.</p>
     <div class="cover">${cov ? 'تشمل هذه النسخة: <b>' + esc(cov) + '</b>. وتُضاف بقية المراحل تباعًا بعد توثيقها.' : ''}</div></div>`;
 }
+// لوحة تفاصيل الحدث كاملة: الأماكن، والمواضع غير المرسومة، والملخص والتفصيل، والأعلام، والمصادر بنصوصها
 function renderEvent() {
   const e = EV[idx]; if (!e) return renderIntro();
   const [pn, pc] = ph(e);
@@ -762,6 +813,7 @@ function renderEvent() {
     <div class="srcs"><h3>المصادر (${(e.sources || []).length})</h3>${(e.sources || []).map(s => `<details class="src"><summary><b>${esc(s.book)}</b><span class="ref">${esc(refOf(s))}</span>${BOOKS[s.book_id] ? `<button type="button" class="binfo" data-book="${s.book_id}">نبذة عن الكتاب</button>` : ''}</summary><blockquote>«${esc(s.quote)}»${s.numbering === 'auto' ? '<small>الترقيم آلي من المكتبة الشاملة</small>' : ''}</blockquote></details>`).join('')}</div>
     <div id="pcard">${selPlace && places.includes(selPlace) ? placeCard(selPlace) : ''}</div>`;
 }
+// عدّاد «الحدث X من Y» وتمييز العلامة والعنصر الحالي وتعطيل السابق/التالي عند الأطراف
 function setProgress() {
   $('#progNum').textContent = idx < 0 ? '0' : String(idx + 1);
   $('#progLabel').textContent = idx < 0 ? 'اضغط «تشغيل الرحلة» لتبدأ' : (EV[idx].title.length > 60 ? EV[idx].title.slice(0, 60) + '…' : EV[idx].title);
@@ -769,18 +821,20 @@ function setProgress() {
   document.querySelectorAll('.li').forEach(t => t.classList.toggle('cur', +t.dataset.i === idx));
   $('#prev').disabled = idx <= 0; $('#next').disabled = idx >= EV.length - 1;
 }
+// شريط مدة المشهد: يمتلئ خطيًا خلال sec ثانية (0 = تفريغ)
 function fillBar(sec) {
   const f = $('#barFill'); f.style.transition = 'none'; f.style.width = '0%';
   if (sec) { void f.offsetWidth; f.style.transition = `width ${sec}s linear`; f.style.width = '100%'; }
 }
+// الانتقال إلى الحدث i (‎-1 = البداية): يحدّث كل الواجهة والخريطة والكاميرا. هذه الدالة مركز التنقل كله
 function show(i, fly = true) {
   const oldIdx = idx;
   idx = Math.max(-1, Math.min(EV.length - 1, i));
-  const prevIdx = oldIdx;
   map.closePopup(); selPlace = null; renderEvent(); renderCaption(); setProgress(); drawRoutes(); refreshMarkers();
-  enterChapterIfNew(playing && idx > prevIdx); renderScene(); updLife();
+  enterChapterIfNew(playing && idx > oldIdx); renderScene(); updLife();
   if (fly && EV[idx]) flyTo(EV[idx]); else if (idx < 0) map.flyToBounds(WORLD_BOUNDS, { duration: reduce ? 0 : 1.4, animate: !reduce, padding: [8, 8] });
 }
+// مؤقّت التشغيل الآلي: ينتظر مدة المشهد ثم ينتقل للتالي، ويتوقف عند آخر حدث
 function tick() {
   clearTimeout(timer); if (!playing) return;
   const e = EV[idx]; const sec = (e ? dwell(e) / speed : 3) + holdExtra; holdExtra = 0;
@@ -791,6 +845,7 @@ function setPlayUi() {
   $('#playLabel').textContent = playing ? 'إيقاف مؤقت' : (idx >= EV.length - 1 && idx >= 0 ? 'إعادة التشغيل' : (idx < 0 ? 'تشغيل الرحلة' : 'متابعة'));
   $('#playIcon').setAttribute('d', playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
 }
+// play: يبدأ من الأول إن كان في البداية أو النهاية؛ stop: إيقاف مؤقت
 function play() { if (idx >= EV.length - 1) { lastChap = null; show(0); } else if (idx < 0) { lastChap = null; show(0); } playing = true; setPlayUi(); tick(); }
 function stop() { playing = false; clearTimeout(timer); fillBar(0); setPlayUi(); }
 $('#play').addEventListener('click', () => playing ? stop() : play());
@@ -799,7 +854,9 @@ $('#prev').addEventListener('click', () => { const was = playing; show(idx - 1);
 $('#speed').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; speed = +b.dataset.s; store.set('sira.speed', speed); document.querySelectorAll('#speed button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (playing) tick(); });
 document.querySelectorAll('#speed button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.s === speed));
 
+// القفز إلى حدث من القائمة أو العلامات مع الاحتفاظ بحالة التشغيل والتمرير إلى الخريطة
 function jump(i) { const was = playing; show(i); if (was) tick(); else { fillBar(0); setPlayUi(); } window.scrollTo({ top: $('.stage').offsetTop - 70, behavior: reduce ? 'auto' : 'smooth' }); }
+// التركيز على مكان: إيقاف التشغيل، والانتقال لأول حدث فيه إن لم يكن في الحدث الحالي، وعرض بطاقته وتقريب الخريطة
 function focusPlace(id) {
   const p = PL[id]; if (!p) return;
   stop(); selPlace = id;
@@ -818,6 +875,7 @@ $('#eventPanel').addEventListener('click', e => {
 
 /* ---------- place popup: what happened here ---------- */
 const firstSentence = t => { t = String(t || '').trim(); const m = t.match(/^(.{40,200}?[.؟!])(\s|$)/); return m ? m[1] : (t.length > 180 ? t.slice(0, 180) + '…' : t); };
+// نافذة على الخريطة: كل الأحداث التي وقعت في هذا المكان مع زر الانتقال إليها
 function openPlacePopup(id) {
   const p = PL[id], m = markers[id]; if (!p || !m) return;
   const evs = EV.map((e, i) => ({ e, i })).filter(x => (x.e.places || []).includes(id));
@@ -830,12 +888,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pop]
 
 /* ---------- present mode (lectures) ---------- */
 const shortBook = b => String(b).split(' - ')[0].replace(/ مع زيادات$/, '');
+// الشرح المختصر في وضع العرض (المرحلة والعنوان والتاريخ والملخص وأول 3 مصادر)
 function renderCaption() {
   const e = EV[idx], c = $('#caption'); if (!c) return;
   if (!e) { c.innerHTML = `<div class="cph">خريطة السيرة النبوية التفاعلية</div><h2>اضغط «تشغيل الرحلة»</h2>`; return; }
   const refs = (e.sources || []).slice(0, 3).map(s => `${esc(shortBook(s.book))} ${esc(refOf(s))}`).join(' · ');
   c.innerHTML = `<div class="cph">${esc(ph(e)[0])}</div><h2>${esc(e.title)}</h2><span class="cw">${esc(e.date && e.date.label || '')}</span><p>${esc(e.summary)}</p><div class="csrc">المصادر: ${refs}</div>`;
 }
+// وضع العرض للمحاضرات: ملء الشاشة، وإخفاء ما سوى الخريطة والشرح؛ الخروج بـ Esc
 function setPresent(on) {
   map.closePopup(); document.body.classList.toggle('present', on);
   $('#exitPresent').hidden = !on; $('#presentBtn').hidden = on;
@@ -855,6 +915,7 @@ function closeModal() { modal.hidden = true; }
 modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.mx')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) { closeModal(); e.stopPropagation(); } }, true);
 const row = (k, v, note) => v ? `<div><dt>${k}</dt><dd>${v}${note ? `<span class="approx">${esc(note)}</span>` : ''}</dd></div>` : '';
+// بطاقة الكتاب (المؤلف، الوفاة، زمن التأليف، النوع، الطبعة) مع مستند المعلومات
 function bookCard(id) {
   const b = BOOKS[id]; if (!b) return;
   openModal(`<div class="mh"><div><div class="mk">نبذة عن الكتاب</div><h3 id="mTitle">${esc(b.title)}</h3></div><button class="mx" type="button" aria-label="إغلاق">✕</button></div>
@@ -862,6 +923,7 @@ function bookCard(id) {
     ${row('نوع الكتاب', b.kind ? `<span class="badge">${esc(b.kind)}</span>` : '', '')}${row('عن النوع', esc(b.kind_note))}${row('الطبعة في الشاملة', esc(b.edition))}${row('ملاحظة', esc(b.note))}</dl>
     ${(b.sources || []).length ? `<div class="msrc"><h4>مستند هذه المعلومات</h4>${b.sources.map(s => `<blockquote>«${esc(s.quote)}»<small>${esc(s.book)} — ${esc(refOf(s))}</small></blockquote>`).join('')}</div>` : ''}`);
 }
+// تعريف العَلَم (الاسم والنسب، التعريف، الوفاة) مع المصدر
 function personCard(key) {
   const p = PEOPLE[key]; if (!p) return;
   openModal(`<div class="mh"><div><div class="mk">تعريف بالعَلَم</div><h3 id="mTitle">${esc(p.name)}</h3></div><button class="mx" type="button" aria-label="إغلاق">✕</button></div>
@@ -874,6 +936,7 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ---------- تفاعل القصة ---------- */
+// بدء فصل من أوله وتشغيله؛ play2 تشغيل دون إعادة إلى البداية
 function startChapter(n) { const c = CHAPS[n]; if (!c) return; stop(); lastChap = null; show(c.first); play2(); }
 function play2() { playing = true; setPlayUi(); tick(); }
 document.addEventListener('click', e => {
@@ -885,23 +948,28 @@ document.addEventListener('click', e => {
 /* ---------- ticks, legend, list ---------- */
 $('#progTotal').textContent = EV.length;
 renderPoster(); renderChapNav(); updLife();
+// علامات الأحداث في شريط الزمن، ومفتاح ألوان المراحل
 $('#ticks').innerHTML = EV.map((e, i) => `<button type="button" class="tick" style="--c:${ph(e)[1]}" data-i="${i}" title="${esc((i + 1) + '. ' + e.title)}" aria-label="${esc(e.title)}"></button>`).join('');
 $('#ticks').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) jump(+b.dataset.i); });
 const used = [...new Set(EV.map(e => e.phase))];
 $('#legend').innerHTML = used.map(k => `<span style="--c:${(PHASES[k] || ['', 'var(--copper)'])[1]}"><i></i>${esc((PHASES[k] || ['السيرة'])[0])}</span>`).join('');
 /* ---------- search & filter ---------- */
+// تطبيع النص العربي للبحث: حذف التشكيل والتطويل، وتوحيد الألف والياء والتاء المربوطة والهمزات
 const norm = t => String(t ?? '').replace(/[ً-ٰٟـ]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').toLowerCase();
+// أنواع الأحداث للتصفية: [الاسم الظاهر، أنواع البيانات المقابلة]. لا يظهر من الأنواع إلا ما له أحداث
 const TYPES = [
   ['غزوات', ['ghazwa']], ['سرايا', ['saryyah']], ['وفود', ['delegation']], ['رسائل', ['letter']],
   ['معاهدات وبيعات', ['treaty', 'bayah', 'muasat']], ['هجرة', ['hijra', 'hijra-habasha']], ['حج', ['hajj']],
   ['الدعوة والوحي والأذى', ['dawa', 'wahy', 'persecution']], ['الوفاة والدفن', ['death', 'burial']], ['أخرى', ['other']],
 ];
+// نص البحث لكل حدث مطبَّعًا مسبقًا (العنوان، الملخص، التفاصيل، الأعلام، الأماكن، المصادر)
 const HAY = EV.map(e => norm([e.title, e.summary, e.details, (e.key_people || []).join(' '), (e.places || []).map(id => PL[id] && PL[id].ar || '').join(' '), (e.sources || []).map(x => x.book).join(' '), e.date && e.date.label].join(' ')));
 const F = { q: '', phase: '', type: '' };
 const usedTypes = new Set(EV.map(e => e.type));
 $('#fPhase').innerHTML = `<button type="button" class="chip" data-p="" aria-pressed="true">كل الفصول</button>` + CHAPS.map(c => `<button type="button" class="chip ph" style="--c:${c.color}" data-p="${c.k}" aria-pressed="false">${esc(c.name)}</button>`).join('');
 $('#fType').innerHTML = `<button type="button" class="chip" data-t="" aria-pressed="true">كل الأنواع</button>` + TYPES.filter(t => t[1].some(x => usedTypes.has(x))).map((t, i) => `<button type="button" class="chip" data-t="${i}" aria-pressed="false">${esc(t[0])}</button>`).join('');
 const TYPE_IDX = TYPES.filter(t => t[1].some(x => usedTypes.has(x)));
+// هل الحدث i يطابق التصفية الحالية (الفصل، النوع، وكل كلمات البحث)
 function matches(i) {
   const e = EV[i];
   if (F.phase && CHAP_OF[i] !== F.phase) return false;
@@ -909,6 +977,7 @@ function matches(i) {
   if (F.q) { const ws = norm(F.q).split(/\s+/).filter(Boolean); if (!ws.every(w => HAY[i].includes(w))) return false; }
   return true;
 }
+// تظليل كلمات البحث في النص بـ <mark> (يتخطى التظليل إن غيّر التطبيع طول النص)
 function hl(t) {
   const ws = norm(F.q).split(/\s+/).filter(Boolean);
   let out = esc(t);
@@ -924,6 +993,7 @@ function hl(t) {
 }
 const PERSON_KEYS = Object.keys(PEOPLE);
 const PHAY = PERSON_KEYS.map(k => norm([PEOPLE[k].name, (PEOPLE[k].aliases || []).join(' '), PEOPLE[k].full].join(' ')));
+// نتائج الأعلام المطابقة للبحث (حتى 8) مع عدد الأحداث لكل علم
 function renderPeople() {
   const box = $('#pres');
   const ws = norm(F.q).split(/\s+/).filter(Boolean);
@@ -934,6 +1004,7 @@ function renderPeople() {
   box.innerHTML = `<h3>أعلام مطابقة (${hits.length})</h3>` + hits.map(k => { const d = PEOPLE[k].desc || ''; return `<button type="button" class="pr" data-person="${esc(k)}"><b>${esc(PEOPLE[k].name)}</b><small>${esc(d.length > 90 ? d.slice(0, 90) + '…' : d)}</small><em>تعريف · ${count(k)} حدثًا</em></button>`; }).join('');
   box.hidden = false;
 }
+// قائمة الأحداث بعد التصفية، وتعتيم علامات الأحداث غير المطابقة، وعدّاد النتائج
 function renderList() {
   renderPeople();
   const idx = EV.map((_, i) => i).filter(matches);
@@ -963,6 +1034,7 @@ document.addEventListener('keydown', e => {
 const root = document.documentElement;
 const SUN = 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z';
 const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+// السمة الفاتحة/الداكنة: تُحفظ في uswah.theme (مشتركة مع بقية صفحات الموقع)، وتغيّر لون شريط المتصفح وتعتيم البلاطات
 function applyTheme(t) {
   if (t) root.dataset.theme = t; else delete root.dataset.theme;
   const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -977,6 +1049,7 @@ $('#themeBtn').addEventListener('click', () => {
 });
 
 /* ---------- boot ---------- */
+// الإقلاع: تهيئة الواجهة وإعادة حساب حجم الخريطة بعد التخطيط وعند تغيير حجم النافذة
 $('#year').textContent = new Date().getFullYear();
 setPlayUi(); renderIntro(); setProgress(); refreshMarkers();
 setTimeout(() => map.invalidateSize(), 200);

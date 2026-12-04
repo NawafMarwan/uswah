@@ -3,6 +3,7 @@
 
 القسم محصور بين العلامتين <!--PROJECTS:START--> و<!--PROJECTS:END-->؛ يُستبدل ما بينهما
 في كل تشغيل، فلا تعدّل ذلك الجزء يدويًا. عدّل data/projects.json ثم شغّل هذا السكربت.
+بعده يلزم تشفير الصفحة الرئيسية (scripts/protect.py، يشغّله سير العمل تلقائيًا).
 """
 import html
 import json
@@ -14,12 +15,15 @@ PAGE = ROOT / "_src" / "uswah.html"
 DATA = ROOT / "data" / "projects.json"
 START, END = "<!--PROJECTS:START-->", "<!--PROJECTS:END-->"
 
+# تهريب HTML لكل نص قادم من البيانات (يمنع كسر الصفحة أو حقن وسوم)
 e = lambda s: html.escape(str(s), quote=True)
 
+# أيقونة درع «مدعوم» (ذهبية في CSS عبر .sup-badge)
 HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.6 5.7v5.6c0 4.5 3 8.2 7.4 9.9 4.4-1.700 7.400-5.400 7.400-9.900V5.700z"/><path d="m8.4 12 2.5 2.5 4.700-5"/></svg>'
 
 
 def ar_count(n, one, two, few, many):
+    """صيغة العدد بالعربية: مفرد / مثنى / جمع (3–10) / تمييز مفرد (11 فأكثر). مثال: هدفان، 5 أهداف، 12 هدفًا."""
     if n == 1:
         return one
     if n == 2:
@@ -28,6 +32,7 @@ def ar_count(n, one, two, few, many):
 
 
 def card(i, p):
+    """بطاقة مشروع واحد (HTML): الرأس والهدف العام وملخص الأعداد، ثم «تفاصيل المشروع» قابلة للطي."""
     sup = p.get("supported")
     badge = (f'<span class="sup-badge" title="مشروع مدعوم" aria-label="مشروع مدعوم">{HEART}<small>مدعوم</small></span>'
              if sup else "")
@@ -66,6 +71,7 @@ def card(i, p):
 
 
 def build():
+    """يولّد القسم كاملًا ويستبدله بين العلامتين؛ وإن لم توجدا (أول تشغيل) يُدرج قبل قسم الخطة."""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     cards = "\n".join(card(i + 1, p) for i, p in enumerate(data["projects"]))
     sup_n = sum(1 for p in data["projects"] if p.get("supported"))

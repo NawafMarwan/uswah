@@ -15,6 +15,15 @@ Settings (all optional):
   START_DATE                                first day to count (default: "since" in data/stats.json, 2026-08-27)
 
 Standard library only: no pip install needed.
+
+بالعربية — ما هذا الملف؟
+  يجمع أرقام مشاهدات منشورات حسابات أسوة (يوتيوب، تيليجرام، تيك توك، X) وخطة المحتوى من جدول Google،
+  ويحفظها في data/stats.json، ويضمّنها داخل _src/uswah.html (لوحة الإحصاءات) و _src/content_plan.html.
+  - يشغّله سير العمل اليومي .github/workflows/update-stats.yml بالأسرار (مفاتيح المنصات لا تُكتب في الملفات).
+  - كل منصة مستقلة: إن فشلت واحدة تكمل البقية، وإن لم تُضبط إعداداتها تُتخطى.
+  - تصنيف منشورات تيليجرام آلي (classify) ويُصحَّح يدويًا عبر category_overrides في data/stats.json.
+  - يحتفظ بأكثر التصاميم مشاهدة لكل نوع في assets/designs/ لمعرض الصفحة الرئيسية، ويحذف الباقي.
+  - تشغيل محلي بلا شبكة: python3 scripts/fetch_stats.py --embed-only (يعيد التضمين فقط من stats.json).
 """
 import csv
 import datetime as dt
@@ -37,6 +46,7 @@ UA = "Mozilla/5.0 (compatible; UswahStats/1.0)"
 
 
 def env(name):
+    """قيمة متغير بيئة بلا مسافات ( إن لم يوجد)."""
     return (os.environ.get(name) or "").strip()
 
 
@@ -54,6 +64,7 @@ SINCE = _since()
 
 
 def http(url, *, data=None, headers=None, method=None):
+    """طلب HTTP بسيط بمكتبة بايثون القياسية (data: bytes أو كائن يُحوَّل JSON). مهلة 30 ثانية."""
     body = None
     if data is not None:
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
@@ -67,6 +78,7 @@ def http_json(url, **kw):
 
 
 # --------------------------------------------------------------------------- YouTube
+# يوتيوب: عبر YouTube Data API (مفتاح YOUTUBE_API_KEY). المقطع ≤ 180 ثانية أو بوسم #shorts يُعدّ «قصيرًا».
 def iso_seconds(d):
     """PT1M5S -> 65"""
     m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", d or "")
@@ -77,6 +89,7 @@ def iso_seconds(d):
 
 
 def fetch_youtube():
+    """كل مقاطع القناة منذ SINCE مع المشاهدات (قائمة الرفع ← تفاصيل المقاطع على دفعات من 50)."""
     key, channel = env("YOUTUBE_API_KEY"), env("YOUTUBE_CHANNEL")
     if not (key and channel):
         return None
@@ -127,7 +140,9 @@ def fetch_youtube():
 
 
 # --------------------------------------------------------------------------- Telegram
+# تيليجرام: تُقرأ صفحة المعاينة العامة t.me/s/<القناة> (لا تحتاج مفتاحًا؛ تعمل للقنوات العامة فقط).
 def parse_tg_count(s):
+    """تحويل عدّاد تيليجرام النصي إلى رقم: 1.2K → 1200، 3M → 3000000."""
     s = s.strip().upper().replace(",", "")
     mult = 1
     if s.endswith("K"):
@@ -151,6 +166,7 @@ FULL_TEXT = {}  # post id -> full text, for log output only (not stored)
 
 
 def media_kind(block):
+    """نوع وسائط المنشور من HTML المعاينة: video / photo / file / text."""
     if "tgme_widget_message_video" in block or "tgme_widget_message_roundvideo" in block:
         return "video"
     if "tgme_widget_message_photo_wrap" in block:
@@ -158,11 +174,14 @@ def media_kind(block):
     if "tgme_widget_message_voice" in block or "tgme_widget_message_document" in block:
         return "file"
     return "text"
+# كلمات ووسوم تدل على منشورات الكتب والمنظومات الصوتية
 AUDIO_MARKERS = ("#كتاب_صوتي", "#كتب_صوتية", "#منظومات", "كتاب صوتي", "كتبنا الصوتية", "الكتب الصوتية",
                  "منظومة", "قصيدة", "القصيدة", "#دار_الحبيب")
 
 
 def classify(text):
+    """تصنيف المنشور من نصه ووسومه المعتمدة. الترتيب مهم: وسم الاقتباسات أولًا، ثم الصوتيات، ثم الصلاة على النبي ﷺ
+    (وسم مع نص قصير جدًا = تصميم)، ثم الشمائل، وإلا «أخرى». التصحيح اليدوي في category_overrides."""
     t = text or ""
     if "#اقتباسات_أسوة" in t:
         return "quotes"
@@ -182,17 +201,20 @@ SHOWCASE = {"salawat": 4, "quotes": 4, "shamail": 4}  # designs kept per type: t
 
 
 def image_url(block):
+    """رابط صورة المنشور (أو صورة مصغرة للفيديو) من خاصية background-image في HTML المعاينة."""
     m = re.search(r"tgme_widget_message_(?:photo_wrap|video_thumb)[^>]*?background-image:url\('([^']+)'\)", block, re.S)
     return html.unescape(m.group(1)) if m else ""
 
 
 def http_bytes(url):
+    """تنزيل ملف ثنائي (صورة)."""
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 
 
 def image_ext(b):
+    """امتداد الصورة من «التوقيع» في أول بايتات الملف (jpg/png/webp)."""
     if b[:3] == b"\xff\xd8\xff":
         return "jpg"
     if b[:8] == b"\x89PNG\r\n\x1a\n":
@@ -298,7 +320,10 @@ def fetch_telegram():
 
 
 # --------------------------------------------------------------------------- TikTok
+# تيك توك: Display API؛ رمز التحديث (refresh token) يُجدَّد عند كل تشغيل، وإن أصدرت تيك توك رمزًا جديدًا
+# يجب تحديث السر TIKTOK_REFRESH_TOKEN يدويًا (يُطبع تنبيه في سجل التشغيل).
 def fetch_tiktok():
+    """مقاطع الحساب منذ SINCE مع المشاهدات (صفحات من 20)."""
     ck, cs, rt = env("TIKTOK_CLIENT_KEY"), env("TIKTOK_CLIENT_SECRET"), env("TIKTOK_REFRESH_TOKEN")
     if not (ck and cs and rt):
         return None
@@ -337,11 +362,13 @@ def fetch_tiktok():
 
 
 # --------------------------------------------------------------------------- X
+# X (تويتر): API مدفوع لكل منشور يُقرأ؛ لذلك بعد أول تشغيل تُقرأ آخر X_WINDOW_DAYS أيام فقط لتقليل التكلفة.
 X_API = "https://api.x.com/2"
 X_USER_ID = ""  # filled after the first successful lookup and cached in data/stats.json
 
 
 def x_get(path, headers, **params):
+    """طلب GET إلى X API مع رسالة خطأ مفهومة (رمز مرفوض، رصيد منتهٍ، خطة لا تسمح، تجاوز الحد)."""
     url = f"{X_API}/{path}" + ("?" + urllib.parse.urlencode(params) if params else "")
     try:
         return http_json(url, headers=headers)
@@ -385,7 +412,9 @@ def fetch_x(since=None, user_id=""):
 
 
 # --------------------------------------------------------------------------- content plan
+# خطة المحتوى: جدول Google منشور بصيغة CSV (الرابط في data/stats.json → plan_url، أو المتغير PLAN_CSV_URL).
 def _plan_date(s):
+    """تاريخ الجدول بصيغة شهر/يوم/سنة ← YYYY-MM-DD ( إن لم يكن تاريخًا صالحًا)."""
     m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", s or "")
     if not m:
         return ""
@@ -397,6 +426,7 @@ def _plan_date(s):
 
 
 def _plan_kind(title):
+    """نوع عنصر الخطة من بداية عنوانه: note / promo / teaser / release / quote / item (يُستعمل للألوان في الصفحة)."""
     t = title.strip()
     if t.startswith("أسبوع"):
         return "note"
@@ -431,6 +461,7 @@ def parse_plan(text):
 
 
 def fetch_plan(url):
+    """تنزيل الخطة وتحليلها؛ يفشل عمدًا إن خرجت صفرًا (تغيّر شكل الجدول) فيُحتفظ بآخر خطة سليمة."""
     if not url:
         return None
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -444,6 +475,7 @@ def fetch_plan(url):
 
 
 # --------------------------------------------------------------------------- merge & write
+# الدمج والكتابة: أرقام الواجهة البرمجية تحل محل المدخلات اليدوية في نافذتها حتى لا تُحسب المشاهدات مرتين.
 def merge(data, platform, fetched):
     """Replace the platform's posts inside the freshly read window; older posts are kept as stored."""
     fresh = {p["id"]: {**p, "source": "api"} for p in fetched}
@@ -482,6 +514,7 @@ def embed_plan(data):
 
 
 def embed_in_page(data):
+    """يضمّن data/stats.json كاملًا في <script id="seed"> داخل _src/uswah.html (فتعمل الصفحة ملفًا واحدًا)."""
     embed_plan(data)
     if not PAGE.exists():
         return
@@ -496,6 +529,7 @@ def embed_in_page(data):
 
 
 def main():
+    """التسلسل: قراءة stats.json ← كل منصة ← الخطة ← التصنيفات والتصحيحات ← صور المعرض ← الكتابة والتضمين."""
     data = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else {"accounts": {}, "periods": [], "posts": []}
     data.setdefault("posts", [])
     data.setdefault("periods", [])

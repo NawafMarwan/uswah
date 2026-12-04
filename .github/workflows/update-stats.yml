@@ -1,3 +1,8 @@
+# سير العمل اليومي للموقع (يعمل على خوادم GitHub):
+#   1) جلب المشاهدات وخطة المحتوى  2) فهرس التقارير الشهرية وإصدار PDF المعلّق  3) تشفير الصفحات بأسرار الدخول
+#   4) حفظ التغييرات في المستودع (فيُعاد نشر الموقع تلقائيًا من main).
+# يُشغَّل يدويًا أيضًا (workflow_dispatch) بعد كل دمج يغيّر صفحات _src/ حتى تُشفَّر النسخة الجديدة.
+# كل الأسرار (مفاتيح المنصات وبيانات الدخول) في إعدادات المستودع → Secrets، ولا تُكتب في أي ملف.
 name: Update social views
 
 on:
@@ -38,6 +43,7 @@ jobs:
       - name: Build monthly report PDFs
         if: steps.reports.outputs.pending == 'true'
         run: python3 scripts/make_report.py
+      # يفشل بهدوء إن غابت الأسرار (continue-on-error) فتبقى الملفات المشفرة السابقة كما هي
       - name: Encrypt pages (login gate)
         continue-on-error: true
         env:
@@ -48,6 +54,7 @@ jobs:
         run: |
           pip install cryptography
           python3 scripts/protect.py
+      # يحفظ التغييرات باسم البوت فقط إن وُجد تغيير فعلي (التشفير حتمي فلا يتغير الملف إن لم يتغير المحتوى)
       - name: Commit changes
         run: |
           if [ -z "$(git status --porcelain)" ]; then echo "No changes"; exit 0; fi

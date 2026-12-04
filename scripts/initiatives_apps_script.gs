@@ -13,12 +13,18 @@
  * الأعمدة (مجال المبادرة، قرار الجهة، ملاحظات) للاستخدام الداخلي ويعبّئها الفريق.
  * المرفقات تُحفظ في مجلد «مرفقات مقترحات المبادرات» في Google Drive (خاص بكم)، ورابطها في عمود «المرفقات».
  * يصل إشعار نصي بكل مقترح إلى NOTIFY (بلا المرفقات، فهي في Drive). لإيقافه اجعله سلسلة فارغة.
+ *
+ * ⚠️ هذا الملف لا يعمل من المستودع ولا يُنشر مع الموقع: هو نسخة مرجعية لما في Apps Script.
+ *    أي تعديل هنا لا أثر له حتى يُلصق في محرر Apps Script ويُنشر «إصدار جديد» من النشر نفسه (حتى لا يتغير الرابط).
+ *    وأي حقل جديد في نموذج initiatives/index.html يحتاج عمودًا هنا في COLUMNS بالمفتاح نفسه (name=...).
  */
+// اسم الورقة داخل الجدول، وبريد الإشعار، ومجلد المرفقات في Drive، وأقصى عدد مرفقات للمقترح
 const SHEET_NAME = 'المقترحات';
 const NOTIFY = 'info@uswah.sa';
 const FOLDER_NAME = 'مرفقات مقترحات المبادرات';
 const MAX_FILES = 3;
 
+// أعمدة الجدول بالترتيب: [مفتاح الحقل في النموذج، عنوان العمود]. المفاتيح التي تبدأ بـ _ داخلية يعبّئها الفريق.
 const COLUMNS = [
   ['ref', 'رقم المقترح'], ['received', 'تاريخ الاستلام'],
   ['name', 'الاسم'], ['org', 'الصفة / جهة العمل'], ['phone', 'رقم الجوال'], ['email', 'البريد الإلكتروني'],
@@ -30,6 +36,7 @@ const COLUMNS = [
   ['files', 'المرفقات'],
 ];
 
+// يعيد ورقة المقترحات، وينشئها أول مرة (عناوين، تجميد الصف الأول، اتجاه من اليمين، قوائم منسدلة للمجال والقرار).
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
@@ -54,6 +61,7 @@ function sheet_() {
   return sh;
 }
 
+// مجلد المرفقات في Drive (يُنشأ إن لم يوجد).
 function folder_() {
   const it = DriveApp.getFoldersByName(FOLDER_NAME);
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
@@ -74,6 +82,8 @@ function saveFiles_(p) {
   return links.join('\n');
 }
 
+// نقطة الاستقبال: يستدعيها نموذج الموقع بطلب POST. حماية: حقل فخ للرسائل الآلية، قفل لمنع التداخل،
+// تقصير الحقول، ومنع تنفيذ الصيغ في الجدول (القيمة التي تبدأ بـ = + - @ تُسبق بفاصلة عليا).
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.website) return ContentService.createTextOutput('ok');           // حقل الفخ: رسالة آلية
@@ -97,4 +107,5 @@ function doPost(e) {
   return ContentService.createTextOutput('ok');
 }
 
+// فتح الرابط في المتصفح يعرض نصًّا للتأكد أن النشر يعمل.
 function doGet() { return ContentService.createTextOutput('uswah initiatives endpoint'); }

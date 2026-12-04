@@ -15,6 +15,17 @@ The real pages live in _src/ (plain; Jekyll never publishes "_" folders). This s
     python3 scripts/protect.py --wrappers-only  # wrappers only (no secrets needed; blobs missing => "قيد الإعداد")
 
 Optional testing variables: GATE_SESSION_SECONDS, GATE_WARN_SECONDS, GATE_ITER.
+
+بالعربية — بوابة الدخول (أهم ملف أمنيًا في الموقع):
+  - الموقع ثابت على GitHub Pages بلا خادم؛ فالحماية تشفير لا «تسجيل دخول» تقليدي:
+    الصفحات الحقيقية في _src/ تُشفَّر إلى assets/enc/*.bin، وصفحات الدخول العامة (index.html وغيرها)
+    تفك التشفير في المتصفح إذا كان اسم المستخدم وكلمة المرور صحيحين.
+  - ⚠️ بيانات الدخول تأتي من أسرار GitHub فقط (SITE_USER / SITE_PASSWORD، و SITE_USER2 / SITE_PASSWORD2
+    لحساب إضافي). لا تكتبها أبدًا في ملف أو commit أو PR أو محادثة.
+  - لا تشغّل التشفير الكامل محليًا: يشغّله سير العمل .github/workflows/update-stats.yml بالأسرار.
+    المسموح محليًا: --wrappers-only لإعادة كتابة صفحات الدخول فقط (لا يحتاج أسرارًا ويحتفظ بالمفاتيح الملفوفة الحالية).
+  - صفحات الدخول (index.html, uswah.html, stats/ ...) ملفات مولَّدة من القالب WRAPPER أدناه: لا تعدّلها يدويًا.
+  - إضافة صفحة محمية جديدة: أضفها إلى PAGES (وإلى SOURCES إن كان لها مصدر مستقل في _src/).
 """
 import hashlib
 import hmac
@@ -29,12 +40,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 ENC = ROOT / "assets" / "enc"
 
+# مدة الجلسة، ومتى يظهر شريط التمديد، وعدد دورات PBKDF2 (كلما زادت صعُب تخمين كلمة المرور وبطؤ الدخول قليلًا)
 SESSION_S = int(os.environ.get("GATE_SESSION_SECONDS") or 30 * 60)
 WARN_S = int(os.environ.get("GATE_WARN_SECONDS") or 2 * 60)
 ITER = int(os.environ.get("GATE_ITER") or 600_000)
 SALT = hashlib.sha256(b"uswah-gate-v1").digest()[:16]  # public; only has to be unique to this site
 
 # wrapper file -> (blob, path prefix back to the site root, script injected into <head> after decrypting)
+# صفحة الدخول → (أي ملف مشفّر تفتحه، المسار للرجوع إلى جذر الموقع، سكربت يُحقن بعد فك التشفير ليحدد التبويب الظاهر)
+# عدة صفحات تفتح الملف نفسه uswah مع تبويب مختلف عبر متغير الصفحة الذي يحقنه العنصر الثالث (window.PAGE بشرطتين سفليتين قبله وبعده).
 PAGES = {
     "index.html": ("uswah", "", ""),
     "uswah.html": ("uswah", "", ""),
@@ -46,20 +60,26 @@ PAGES = {
     "content_plan.html": ("content_plan", "", ""),
     "sira-map.html": ("sira_map", "", ""),
 }
+# الملف المشفّر → مصدره الصريح في _src/ (مجلد يبدأ بشرطة سفلية فلا ينشره GitHub Pages)
 SOURCES = {"uswah": SRC / "uswah.html", "content_plan": SRC / "content_plan.html", "sira_map": SRC / "sira-map.html"}
 
 
 def secret(user, password):
+    """صيغة السر الموحدة بين بايثون والمتصفح: اسم المستخدم (بلا مسافات وبأحرف صغيرة) + \\0 + كلمة المرور، بتطبيع NFC.
+    أي تغيير هنا يجب أن يطابقه derive() في WRAPPER، وإلا لن يستطيع أحد الدخول."""
     user = unicodedata.normalize("NFC", user.strip().lower())
     return (user + "\0" + unicodedata.normalize("NFC", password)).encode("utf-8")
 
 
 def logo_uri():
+    """الشعار لصفحة الدخول، يُقرأ من _src/uswah.html (المصدر الوحيد للشعار)."""
     m = re.search(r'--logo:url\("(data:image/png;base64,[^"]+)"\)', SOURCES["uswah"].read_text(encoding="utf-8"))
     return m.group(1) if m else ""
 
 
 def encrypt_blobs(user, password):
+    """يشفّر كل مصدر في SOURCES بـ AES-256-GCM إلى assets/enc/<name>.bin = (12 بايت nonce + النص المشفّر).
+    المفتاح = PBKDF2-SHA256 لسر الحساب الأساسي. يعيد المفتاح لاستعماله في لفّ مفاتيح الحسابات الإضافية."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     key = hashlib.pbkdf2_hmac("sha256", secret(user, password), SALT, ITER, 32)
     ENC.mkdir(parents=True, exist_ok=True)
@@ -141,6 +161,7 @@ small{display:block;margin-top:14px;color:var(--muted);font-size:12.5px}
 <script>
 (() => {
 'use strict';
+// القيم أدناه تُملأ عند التوليد في write_wrappers(): أي ملف مشفّر، والمسار للجذر، والسكربت المحقون، والمفاتيح الملفوفة، وإعدادات PBKDF2 والجلسة.
 const BLOB = __BLOB__, PREFIX = __PREFIX__, HEAD = __HEAD__;
 const WRAPS = __WRAPS__;
 const SALT = '__SALT__', ITER = __ITER__, SESSION = __SESSION_MS__, WARN = __WARN_MS__, KEY = 'uswah.gate';
@@ -165,18 +186,21 @@ let blobPromise;
 const getBlob = () => blobPromise || (blobPromise = fetch(PREFIX + 'assets/enc/' + BLOB + '.bin', { cache: 'no-cache' })
   .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))).then(b => new Uint8Array(b)));
 
+// فك تشفير الصفحة: أول 12 بايت nonce، والباقي نص مشفّر بـ AES-GCM (فشل المفتاح = استثناء).
 async function open(raw) {
   const data = await getBlob();
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12));
   return new TextDecoder().decode(plain);
 }
+// اشتقاق المفتاح من اسم المستخدم وكلمة المرور (يطابق secret() و encrypt_blobs() في بايثون حرفيًا).
 async function derive(user, pass) {
   const secret = new TextEncoder().encode(user.trim().toLowerCase().normalize('NFC') + '\0' + pass.normalize('NFC'));
   const base = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(SALT), iterations: ITER }, base, 256));
 }
 
+// شريط مهلة الجلسة: يُلحق بالصفحة بعد فتحها، ويعرض التمديد قبل الانتهاء بدقيقتين، ويعيد إلى الدخول عند الانتهاء.
 const TIMER = `<style>#gate-bar{position:fixed;z-index:99999;inset:auto 12px 12px 12px;max-width:460px;margin-inline:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#3a2236;color:#fffaf6;padding:12px 16px;border-radius:16px;box-shadow:0 12px 40px -8px rgba(0,0,0,.5);font:600 14.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}#gate-bar[hidden]{display:none}#gate-bar span{flex:1 1 180px}#gate-bar b{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}#gate-bar button{font:inherit;border:0;border-radius:10px;padding:7px 14px;cursor:pointer;min-height:38px}#gate-x{background:#c2703d;color:#fff}#gate-o{background:rgba(255,255,255,.14);color:#fffaf6}</style>
 <script>(function(){var KEY='${KEY}',SESSION=${SESSION},WARN=${WARN};
 function get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
@@ -192,6 +216,7 @@ document.getElementById('gate-o').onclick=function(){leave()};
 setInterval(tick,1000);document.addEventListener('visibilitychange',tick);tick();
 })();<\/script>`;
 
+// عرض الصفحة المفكوكة مكان صفحة الدخول (document.write)، مع حقن HEAD وشريط المهلة.
 function show(html) {
   if (HEAD) html = html.replace('<head>', '<head>\n<script>' + HEAD + '<\/script>');
   html = html.replace(/<\/body>\s*<\/html>\s*$/i, TIMER + '</body></html>');
@@ -229,6 +254,7 @@ async function offerSave() {
   await new Promise(r => setTimeout(r, 400));
 }
 
+// إرسال نموذج الدخول.
 $('#f').addEventListener('submit', async e => {
   e.preventDefault();
   const go = $('#go'); go.disabled = true; msg('جارٍ التحقق…', true);
@@ -243,6 +269,7 @@ $('#f').addEventListener('submit', async e => {
   } catch { go.disabled = false; msg('تعذّر التحقق من المتصفح. استخدم متصفحًا حديثًا.'); }
 });
 
+// عند فتح الصفحة: إن وُجدت جلسة سارية في localStorage تُفتح الصفحة مباشرة دون طلب كلمة المرور.
 (async () => {
   try { const m = sessionStorage.getItem(KEY + '.msg'); if (m) { msg(m, true); sessionStorage.removeItem(KEY + '.msg'); } } catch {}
   const s = store.get();
@@ -260,6 +287,7 @@ $('#f').addEventListener('submit', async e => {
 
 
 def write_wrappers(wraps):
+    """يكتب صفحات الدخول العامة من القالب WRAPPER لكل صفحة في PAGES (لا يكتب الملف إن لم يتغير)."""
     logo = logo_uri()
     import base64
     salt_b64 = base64.b64encode(SALT).decode()
@@ -276,6 +304,7 @@ def write_wrappers(wraps):
 
 
 def existing_wraps():
+    """يقرأ المفاتيح الملفوفة الحالية من index.html؛ ليحافظ عليها --wrappers-only دون الحاجة إلى الأسرار."""
     try:
         m = re.search(r"const WRAPS = (\[.*?\]);", (ROOT / "index.html").read_text(encoding="utf-8"))
         return json.loads(m.group(1)) if m else []
@@ -284,6 +313,7 @@ def existing_wraps():
 
 
 def main():
+    """بلا وسائط: تشفير + صفحات دخول (يحتاج الأسرار). مع --wrappers-only: صفحات الدخول فقط."""
     wraps = existing_wraps()  # kept as they are when only the wrappers are rewritten
     if "--wrappers-only" not in sys.argv:
         user, password = os.environ.get("SITE_USER", "").strip(), os.environ.get("SITE_PASSWORD", "")
