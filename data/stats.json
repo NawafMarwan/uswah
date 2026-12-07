@@ -90,6 +90,26 @@
   ],
   "posts": [
     {
+      "platform": "x",
+      "id": "x-2026-12-06",
+      "date": "2026-12-06",
+      "title": "الشمائل: هو كلام حق لا شبهة فيه – شرح الشمائل المحمدية لميرك شاه",
+      "views": 84,
+      "url": "https://x.com/OSWAHH1",
+      "category": "shamail",
+      "source": "manual"
+    },
+    {
+      "platform": "x",
+      "id": "x-2026-12-03",
+      "date": "2026-12-03",
+      "title": "الجمعة: بالصلاة عليه ﷺ تحصل طهارة النفس من رذائلها",
+      "views": 206,
+      "url": "https://x.com/OSWAHH1",
+      "category": "salawat",
+      "source": "manual"
+    },
+    {
       "platform": "telegram",
       "id": "tg-4836",
       "date": "2026-12-03",
@@ -101,6 +121,16 @@
       "source": "api"
     },
     {
+      "platform": "x",
+      "id": "x-2026-11-29",
+      "date": "2026-11-29",
+      "title": "اقتباس: هذا كتاب في السيرة النبوية وبيان أهميتها… (صحيح الأثر وجميل العبر)",
+      "views": 63,
+      "url": "https://x.com/OSWAHH1",
+      "category": "quotes",
+      "source": "manual"
+    },
+    {
       "platform": "telegram",
       "id": "tg-4835",
       "date": "2026-11-29",
@@ -110,6 +140,16 @@
       "category": "quotes",
       "media": "photo",
       "source": "api"
+    },
+    {
+      "platform": "x",
+      "id": "x-2026-11-26",
+      "date": "2026-11-26",
+      "title": "الجمعة: استحباب الصلاة على النبي ﷺ عند الفتيا",
+      "views": 118,
+      "url": "https://x.com/OSWAHH1",
+      "category": "salawat",
+      "source": "manual"
     },
     {
       "platform": "telegram",
@@ -134,6 +174,16 @@
       "category": "other"
     },
     {
+      "platform": "x",
+      "id": "x-2026-11-25",
+      "date": "2026-11-25",
+      "title": "مقطع إعلاني: كتب ومنظومات صوتية ومحتوى متجدد في خدمة سيد البشر ﷺ",
+      "views": 99,
+      "url": "https://x.com/OSWAHH1",
+      "category": "other",
+      "source": "manual"
+    },
+    {
       "platform": "telegram",
       "id": "tg-4833",
       "date": "2026-11-25",
@@ -156,6 +206,16 @@
       "category": "shamail"
     },
     {
+      "platform": "x",
+      "id": "x-2026-11-22",
+      "date": "2026-11-22",
+      "title": "الشمائل: إذا مشى تكفّأ تكفّؤًا – شرح الشمائل للبيجوري",
+      "views": 246,
+      "url": "https://x.com/OSWAHH1",
+      "category": "shamail",
+      "source": "manual"
+    },
+    {
       "platform": "telegram",
       "id": "tg-4832",
       "date": "2026-11-22",
@@ -165,6 +225,16 @@
       "category": "shamail",
       "media": "video",
       "source": "api"
+    },
+    {
+      "platform": "x",
+      "id": "x-2026-11-19",
+      "date": "2026-11-19",
+      "title": "الجمعة: فكلما كثرت الصلاة عليه رُجيت الإجابة",
+      "views": 162,
+      "url": "https://x.com/OSWAHH1",
+      "category": "salawat",
+      "source": "manual"
     },
     {
       "platform": "telegram",
@@ -187,6 +257,16 @@
       "kind": "short",
       "source": "api",
       "category": "audio"
+    },
+    {
+      "platform": "x",
+      "id": "x-2026-11-17",
+      "date": "2026-11-17",
+      "title": "مقطع من منظومة جهد المقل في صفة النبي ﷺ: «قد كان أحسن الورى وأكملا»",
+      "views": 411,
+      "url": "https://x.com/OSWAHH1",
+      "category": "audio",
+      "source": "manual"
     },
     {
       "platform": "telegram",
